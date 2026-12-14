@@ -1183,13 +1183,14 @@ export function writeCompiledMessages(root = "."): void {
  * word them in their document's language at once, with nothing to load.
  */
 export function inlineCatalogPlugin(root: string): { name: string; enforce: "pre"; load(id: string): string | undefined } {
-  const compiled = join(root, COMPILED_PATH);
+  // Vite names a module with forward slashes on every system, so the path is compared in that form.
+  const compiled = join(root, COMPILED_PATH).replaceAll("\\", "/");
   let inline: string | undefined;
   return {
     name: "inline-catalog",
     enforce: "pre",
     load(id) {
-      if (id.split("?")[0] !== compiled) return undefined;
+      if ((id.split("?")[0] ?? id).replaceAll("\\", "/") !== compiled) return undefined;
       inline ??= compileCatalogs(readCatalogs(root)).inline;
       return inline;
     },
