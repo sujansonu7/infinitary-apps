@@ -148,6 +148,13 @@ export const automationRuleSchema = z.strictObject({
   prompt: z.string(),
   /** The project its prompt is about, when it has one. */
   projectId: z.string().optional(),
+  /**
+   * The project its connection's Use on reads, when that is not
+   * `projectId` (docs/integrations.md, "Use on"): a hold's, a start gate's
+   * or a put-off's rule reads its task's, null when that task has none.
+   * Absent on every other rule, which reads `projectId`.
+   */
+  useOnProjectId: z.string().nullable().optional(),
   /** Its standing answers to offers to start work; absent when it has none. */
   standingStarts: automationStandingStartsSchema.optional(),
   revision: z.number().int(),

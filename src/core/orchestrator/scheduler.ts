@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { usedOn } from "@shared/accountUseOn";
 import {
   type AutomationEventItem,
   type AutomationStandingStarts,
@@ -8,6 +9,7 @@ import {
 } from "@shared/automation";
 import type { FmEvent } from "@shared/events";
 import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
+import { useOnRuleRefusal as ruleUseOnRefusal } from "@shared/integrationUseOn";
 import type { DecisionRecord } from "@shared/provenance";
 import { cutText } from "@shared/textCut";
 import type { InboxRow } from "../storage/inboxStore";
@@ -88,6 +90,12 @@ export type ListenedEvent = {
   once?: true;
   /** The person paused the integration: it answers no look, and its rules wait without looking. */
   paused?: boolean;
+  /**
+   * The projects the integration is used on (docs/integrations.md, "Use on"),
+   * absent for All projects: a rule whose project is left out, or that names
+   * none, waits without looking as on a paused one.
+   */
+  useOn?: readonly string[];
   /** Why a filter's value could never match, refused when the rule is saved; undefined when it can. */
   checkFilter?: (filter: Record<string, string> | undefined) => string | undefined;
 };
@@ -156,6 +164,14 @@ export type SchedulerOptions = {
    * live, undefined once it is gone or archived. Absent, any id is taken.
    */
   projectOf?: (id: string) => { key: string; name: string } | undefined;
+  /**
+   * The project a rule tied to a task or a card is about, as Use on reads
+   * it (docs/integrations.md, "Use on"): its task's, or the task its card
+   * belongs to; null for one that belongs to no project. Such a rule keeps
+   * no project of its own, so it follows its task's project as it is now.
+   * Absent, it reads the rule's own project, as any other rule's.
+   */
+  linkedProject?: (rule: Pick<ScheduleRecord, "task" | "card">) => string | null;
   /** Absent, no event rule can be made, and none looks. */
   events?: SchedulerEvents;
   /**
@@ -273,12 +289,21 @@ export type RuleChanges = {
   standingStarts?: AutomationStandingStarts;
 };
 
-/** Whether a rule looks at the event it found: the same connection, its integration not paused. */
+/**
+ * Whether a rule looks at the event it found: the same connection, its
+ * integration not paused and used on the rule's project (`Scheduler.ruleProject`).
+ */
 function looksAt(
   record: Pick<ScheduleRecord, "connection">,
+  projectId: string | null,
   listened: ListenedEvent | undefined,
 ): listened is ListenedEvent {
-  return !!listened && listened.connection === record.connection && !listened.paused;
+  return (
+    !!listened &&
+    listened.connection === record.connection &&
+    !listened.paused &&
+    usedOn(listened.useOn, projectId)
+  );
 }
 
 /** One event across every rule listening to it, whatever each one filters. */
@@ -578,7 +603,7 @@ export class Scheduler {
     }
     const listened = (reading ?? events).find(record.spec.integration, record.spec.event);
     // A rule that does not look now has no row of failed looks to carry on.
-    if (!looksAt(record, listened)) {
+    if (!looksAt(record, this.ruleProject(record), listened)) {
       this.failedLooks.delete(record.id);
       return;
     }
@@ -607,9 +632,9 @@ export class Scheduler {
 
   /**
    * How many turned-on event rules look at each event, holds and put-offs
-   * included. A rule that waits without looking (its integration paused, or
-   * its id now another connection) spends none of a shared event's budget,
-   * so it is not counted.
+   * included. A rule that waits without looking (its integration paused or
+   * not used on its project, or its id now another connection) spends none
+   * of a shared event's budget, so it is not counted.
    */
   private listenersByEvent(reading?: EventReading): Map<string, number> {
     const events = reading ?? this.options.events;
@@ -620,9 +645,42 @@ export class Scheduler {
       if (record.state !== "enabled" || record.spec.kind !== "event") continue;
       const key = listenerKey(record.spec);
       if (!found.has(key)) found.set(key, events.find(record.spec.integration, record.spec.event));
-      if (looksAt(record, found.get(key))) counts.set(key, (counts.get(key) ?? 0) + 1);
+      if (looksAt(record, this.ruleProject(record), found.get(key)))
+        counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     return counts;
+  }
+
+  /**
+   * The project Use on reads for a rule (docs/integrations.md, "Use on"):
+   * a rule tied to a task or a card (a hold's, a start's or a put-off's) is
+   * about that task's project, and any other rule about its own.
+   */
+  ruleProject(record: Pick<ScheduleRecord, "projectId" | "task" | "card">): string | null {
+    const linked = this.options.linkedProject;
+    if (linked && (record.task || record.card)) return linked(record);
+    return record.projectId ?? null;
+  }
+
+  /**
+   * Why a rule tied to `link` would wait without looking because its
+   * integration's Use on leaves its task's project out, saying which
+   * projects it is used on; undefined when it would look, or when nothing
+   * connected tells the event (`checkEvent` refuses that).
+   */
+  refusedByUseOn(spec: ScheduleSpec, link: { task?: string; card?: string }): string | undefined {
+    if (spec.kind !== "event") return undefined;
+    const found = this.options.events?.find(spec.integration, spec.event);
+    if (!found?.useOn) return undefined;
+    const projectId = this.ruleProject(link);
+    if (usedOn(found.useOn, projectId)) return undefined;
+    const project = projectId === null ? undefined : this.options.projectOf?.(projectId);
+    return ruleUseOnRefusal({
+      name: found.name,
+      event: found.event,
+      usedOn: found.useOn.flatMap((id) => this.options.projectOf?.(id)?.key ?? []),
+      project: projectId === null ? null : project ? { name: project.name } : {},
+    });
   }
 
   /**
@@ -806,6 +864,13 @@ export class Scheduler {
       current = unchanged();
       if (!current) return;
     }
+    // A rule whose integration it no longer looks at - paused, its Use on
+    // narrowed past the rule's project, or replaced - while it looked drops
+    // the answer too, as a paused rule does, and waits from its kept place.
+    // What is connected is read again only here, with something to send,
+    // so a look that finds nothing new reads no more than its tick did (INF-6885).
+    if (!looksAt(current, this.ruleProject(current), events.find(found.integration, found.event)))
+      return;
     const kept = items.filter((item) => !item.screened);
     const now = this.now();
     const next = {

@@ -459,6 +459,7 @@ export function startPlacedHome(options: {
   integrations =
     (github && accountForge) || google
       ? new IntegrationsService({
+          projects: { of: () => null, named: () => undefined },
           bindings: [
             ...(github && accountForge
               ? [

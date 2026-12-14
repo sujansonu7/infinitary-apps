@@ -1459,6 +1459,12 @@ export type FirstmateApi = {
       allowed: boolean,
       expected?: string,
     ) => Promise<IntegrationsView>;
+    /**
+     * Use on (docs/integrations.md, "Use on"): the projects whose work may
+     * reach the connection, by id, or null for All projects. The captain's
+     * own, never a panel's or the first mate's.
+     */
+    setUseOn: (id: string, projects: string[] | null) => Promise<IntegrationsView>;
     /** Always allow here's saved places and open tasks' yeses (INF-7339 piece 2). */
     places: () => Promise<IntegrationPlacesView>;
     /** The captain's Remove on one saved place; the next call there asks. */

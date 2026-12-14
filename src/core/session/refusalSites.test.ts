@@ -334,6 +334,7 @@ describe("reworded agent-facing schema refusal sites", () => {
     const dir = mkdtempSync(join(tmpdir(), "inf-int-refusal-"));
     try {
       const service = new IntegrationsService({
+        projects: { of: () => null, named: () => undefined },
         root: dir,
         providers: [],
       } as never);

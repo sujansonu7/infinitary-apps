@@ -123,6 +123,7 @@ describe("a saved MCP server the loopback policy refuses", () => {
   it("tells the first mate and crew that the server is held, and why, before any call", async () => {
     const setup = await heldSetup();
     const service = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [setup.binding],
       store: new IntegrationSettingsStore(scratchDir("mcp-loopback-roster")),
     });

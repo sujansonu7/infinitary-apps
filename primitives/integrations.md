@@ -42,7 +42,7 @@ An integration keeps a key it signs in with, and each key an MCP server's Runs l
 - `call` checks the input against the action's schema and runs an Always allowed action; an action at Asks you needs a reason and is kept as an ask ("Authority").
 - Events: a connection may declare events (`IntegrationEventSpec`) with a `look` that answers what arrived since a cursor, `resynced` when a cursor was lost, and items as an id plus a one-line summary, never a body.
 - Automation is the consumer of events (`listenable`, `look`); this primitive never starts work by itself.
-- Lifecycle: `add` (a kind added from a form), `signIn` and `cancelSignIn` (a kind signed in in the person's browser), `configure` (name, paused, actions turned off), `check`, `setSecret` and `remove`, which forgets the connection's keys and signs it out where the kind owns the sign-in.
+- Lifecycle: `add` (a kind added from a form), `signIn` and `cancelSignIn` (a kind signed in in the person's browser), `configure` (name, paused, actions turned off), `check`, `setSecret`, `setUseOn` (the captain's Use on) and `remove`, which forgets the connection's keys and signs it out where the kind owns the sign-in.
 
 ## Authority
 
@@ -58,6 +58,9 @@ An integration keeps a key it signs in with, and each key an MCP server's Runs l
 - A panel reaches only the connections, actions and events its manifest names; anything else is refused in one wording (`undeclaredIntegrationMessage`), and its calls spend no task's or seat's allowance.
 - Project forge delivery and event summaries stay outside this rule.
 - A paused integration answers nobody, and a call while a needed key is missing is refused.
+- Use on: a connection on Selected projects answers only work in those projects, and work with no project, the first mate's own calls, a panel and a rule that names none, reaches only connections on All projects; GitHub and the server kinds take none ([`../docs/integrations.md`](../docs/integrations.md), "Use on").
+- A caller out of reach is refused before anything is kept or sent, with no card, and the first mate still sees a limited connection and where it is used.
+- Use on is a limit, not a grant: it changes no action's rule and ends no saved yes, and setting it is the captain's own (`integration-use-on`, `tier: "yours"`), since a wider Use on carries every Always allowed action into more projects.
 - Adding GitHub or Google is a sign-in, so it is the captain's own; `integration-remove` needs the captain's own words.
 - Secret-use boundary: a kind keeps a key only in [Secrets](secrets.md), through `IntegrationKeys` ([`../src/core/integrations/secrets.ts`](../src/core/integrations/secrets.ts)): a hidden entry, used only through the broker the binding registers, never read back; a key held in memory is redacted from every answer (`IntegrationBinding.redact`).
 - Nothing reads a value back: inside Secrets, a binding's broker applies one to a single checked request, or gives it to a program the binding starts as it starts (`programSecretBroker`, which the MCP binding registers), and every answer leaves the service with kept values replaced by "[a kept key]".
@@ -96,6 +99,7 @@ An integration keeps a key it signs in with, and each key an MCP server's Runs l
 ## Checks
 
 - [`../src/core/integrations/service.test.ts`](../src/core/integrations/service.test.ts): names, references, paused refusal, removal, repairs.
+- [`../src/core/integrations/service.useOn.test.ts`](../src/core/integrations/service.useOn.test.ts): Use on at the door for a task, a reader, the first mate, a panel, a row asked ahead, a kept ask's click and a call inside a job, and `use-on.json` kept apart from `settings.json`.
 - [`../src/core/integrations/secrets.test.ts`](../src/core/integrations/secrets.test.ts): file modes, no value in a view, a key applied once and replaced in the answer, an ask that runs once.
 - [`../src/core/integrations/providers/mcp/mcpIntegration.test.ts`](../src/core/integrations/providers/mcp/mcpIntegration.test.ts) and [`../src/core/integrations/providers/google/googleIntegration.test.ts`](../src/core/integrations/providers/google/googleIntegration.test.ts): kinds, asks, unknown outcomes, events.
 - [`../src/core/forge/providers/github/gateway.test.ts`](../src/core/forge/providers/github/gateway.test.ts): GitHub reads run, writes ask, the first mate's write is held and then sent through its seat.
@@ -105,7 +109,7 @@ An integration keeps a key it signs in with, and each key an MCP server's Runs l
 
 ## Where the detail lives
 
-- [`../docs/integrations.md`](../docs/integrations.md): the record, its rules, GitHub as the first kind, Settings -> Integrations, the first mate's tools and the crewmate's command; also "Which connection", "Names", "What an integration can tell", "Data from outside", "Keys", "MCP servers", "Google", "On a computer that runs work" and "Tests".
+- [`../docs/integrations.md`](../docs/integrations.md): the record, its rules, GitHub as the first kind, Settings -> Integrations, the first mate's tools and the crewmate's command; also "Which connection", "Names", "Use on", "What an integration can tell", "Data from outside", "Keys", "MCP servers", "Google", "On a computer that runs work" and "Tests".
 - [`../docs/axi-commands.md`](../docs/axi-commands.md), "The integrations command".
 - [`../docs/automation.md`](../docs/automation.md), "Events".
 - [`../docs/forge.md`](../docs/forge.md), "A write that asks".

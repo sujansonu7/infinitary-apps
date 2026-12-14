@@ -30,6 +30,8 @@ function setup(screen?: SchedulerOptions["screen"], more: Partial<SchedulerOptio
   const integrations = new IntegrationsService({
     bindings: [standInIntegration({ dir: root })],
     store: new IntegrationSettingsStore(join(root, "integrations")),
+    // Each rule's look here is Automation's own, which belongs to no task.
+    projects: { of: () => null, named: () => undefined },
   });
   const db = openInMemoryDatabase();
   const store = new ScheduleStore(db);
@@ -214,6 +216,168 @@ describe("Automation on an integration's event", () => {
     },
   );
 
+  /**
+   * The stand-in's event as the integrations find it, with the Use on the
+   * captain sets (docs/integrations.md, "Use on") and every look counted.
+   */
+  function usedOnSetup(shared = false) {
+    let useOn: readonly string[] | undefined;
+    let looks = 0;
+    const events: NonNullable<SchedulerOptions["events"]> = {
+      find: (integration, event) => {
+        const found = fixture.integrations.listenable(integration, event);
+        return (
+          found && {
+            ...found,
+            ...(shared ? { shared: true } : {}),
+            ...(useOn ? { useOn } : {}),
+          }
+        );
+      },
+      look: (integration, event, cursor) => {
+        looks++;
+        return fixture.integrations.look(integration, event, cursor);
+      },
+    };
+    const fixture = setup(undefined, { events });
+    const listen = (name: string, projectId?: string) =>
+      fixture.scheduler.create(
+        { kind: "event", integration: "Stand-in", event: "item_arrived" },
+        "Triage these: {{events}}",
+        true,
+        name,
+        projectId,
+      );
+    const deliveredTo = (id: string) =>
+      fixture.served().filter((text) => text.includes(`scheduled by automation ${id} `));
+    return {
+      ...fixture,
+      listen,
+      deliveredTo,
+      useOn: (projects: readonly string[] | undefined) => {
+        useOn = projects;
+      },
+      looks: () => looks,
+    };
+  }
+
+  it("looks only while its integration is used on its project, and resumes from its kept place", async () => {
+    const { scheduler, store, arrive, tick, listen, deliveredTo, useOn, looks } = usedOnSetup();
+    const acme = listen("Acme triage", "p-acme");
+    const blog = listen("Blog triage", "p-blog");
+    const none = listen("Triage with no project");
+    await tick();
+    const placed = store.get(blog.id)?.cursor;
+    expect(placed).toBeDefined();
+    expect(store.get(none.id)?.cursor).toBe(placed);
+
+    // Used only on Acme: the rule there looks; one left out, or with no project, waits.
+    useOn(["p-acme"]);
+    arrive(["a", "While Blog is left out"]);
+    const before = looks();
+    await tick();
+    expect(looks() - before).toBe(1);
+    expect(deliveredTo(acme.id)).toHaveLength(1);
+    expect(deliveredTo(blog.id)).toEqual([]);
+    expect(deliveredTo(none.id)).toEqual([]);
+    // It waits as a paused one does: still on, its place kept, no run.
+    for (const id of [blog.id, none.id]) {
+      expect(store.get(id)?.state).toBe("enabled");
+      expect(store.get(id)?.cursor).toBe(placed);
+      expect(scheduler.history(id)).toEqual([]);
+    }
+
+    // Use on lists Blog: its rule looks from the place it kept, so what arrived meanwhile reaches it.
+    useOn(["p-acme", "p-blog"]);
+    await tick();
+    expect(deliveredTo(blog.id)).toHaveLength(1);
+    expect(deliveredTo(blog.id)[0]).toContain("While Blog is left out (id a)");
+    // Work with no project reaches only All projects.
+    expect(deliveredTo(none.id)).toEqual([]);
+    useOn(undefined);
+    await tick();
+    expect(deliveredTo(none.id)).toHaveLength(1);
+    expect(deliveredTo(none.id)[0]).toContain("While Blog is left out (id a)");
+  });
+
+  it("drops a look's answer when Use on leaves its project out while it looked, and keeps its place", async () => {
+    let useOn: readonly string[] | undefined;
+    let looking: { started: () => void; release: Promise<void> } | undefined;
+    const events: NonNullable<SchedulerOptions["events"]> = {
+      find: (integration, event) => {
+        const found = fixture.integrations.listenable(integration, event);
+        return found && { ...found, ...(useOn ? { useOn } : {}) };
+      },
+      look: async (integration, event, cursor) => {
+        const answer = await fixture.integrations.look(integration, event, cursor);
+        const held = looking;
+        if (held) {
+          held.started();
+          await held.release;
+        }
+        return answer;
+      },
+    };
+    const fixture = setup(undefined, { events });
+    const { scheduler, store, arrive, tick, served } = fixture;
+    const record = scheduler.create(
+      { kind: "event", integration: "Stand-in", event: "item_arrived" },
+      "Triage these: {{events}}",
+      true,
+      "Acme triage",
+      "p-acme",
+    );
+    useOn = ["p-acme"];
+    await tick();
+    const placed = store.get(record.id)?.cursor;
+    expect(placed).toBeDefined();
+
+    arrive(["a", "Arrived before Use on narrowed"]);
+    const started = deferred<void>();
+    const release = deferred<void>();
+    looking = { started: () => started.resolve(), release: release.promise };
+    const ticked = tick();
+    await started.promise;
+    // Use on narrows while the look runs: its answer reaches no one.
+    useOn = ["p-blog"];
+    looking = undefined;
+    release.resolve();
+    await ticked;
+    expect(served()).toEqual([]);
+    expect(store.get(record.id)?.cursor).toBe(placed);
+    expect(scheduler.history(record.id)).toEqual([]);
+
+    // Listed again, it looks from the place it kept.
+    useOn = ["p-blog", "p-acme"];
+    await tick();
+    expect(served()).toHaveLength(1);
+    expect(served()[0]).toContain("Arrived before Use on narrowed (id a)");
+  });
+
+  it("does not count a rule its integration is not used on in a shared event's budget", async () => {
+    const { tick, listen, useOn, looks } = usedOnSetup(true);
+    useOn(["p-acme"]);
+    listen("Acme triage", "p-acme");
+    listen("Blog triage", "p-blog");
+    listen("Triage with no project");
+    await tick();
+    const before = looks();
+    // The stand-in is looked at every tick; the one rule that looks spends it alone.
+    await tick();
+    await tick();
+    await tick();
+    expect(looks() - before).toBe(3);
+
+    // All three on it share it: each looks once in three ticks.
+    useOn(undefined);
+    await tick();
+    const shared = looks();
+    await tick();
+    await tick();
+    await tick();
+    expect(looks() - shared).toBe(3);
+  });
+
   it("refuses an event nothing connected tells, and an edit points it elsewhere only by a known name", () => {
     const { scheduler, rule } = setup();
     expect(() =>
@@ -381,6 +545,7 @@ describe("Automation on an integration's event", () => {
         },
       ],
       store: new IntegrationSettingsStore(join(root, "integrations")),
+      projects: { of: () => null, named: () => undefined },
     });
     // The events the core wires (src/core/services.ts).
     const scheduler = new Scheduler({
@@ -440,6 +605,7 @@ describe("Automation on an integration's event", () => {
         },
       ],
       store: new IntegrationSettingsStore(join(root, "integrations")),
+      projects: { of: () => null, named: () => undefined },
     });
     let now = Date.UTC(2026, 10, 25, 16, 0);
     // The events the core wires (src/core/services.ts).

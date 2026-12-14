@@ -3,7 +3,9 @@ source:
   start:
     "2a45f040d3491b41"
   "#where-integrations-live":
-    "9267803a718b9a80"
+    "5a16bc84ebaf9dd5"
+  "#use-a-connection-only-on-some-projects":
+    "a48af57d159354a1"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "aaf85f26d19f3420"
   "#google-gmail-calendar-drive-docs-and-sheets":
@@ -53,6 +55,7 @@ Ouvrez une ligne pour voir ses actions, et ce qu’elle peut signaler à vos aut
 Le menu au bout d’une ligne propose :
 
 - **En pause** : tant que son interrupteur est activé, personne n’y accède.
+- **Utiliser pour**, qui fixe les projets qui peuvent l’utiliser ; voir [Utiliser une connexion dans certains projets seulement](#use-a-connection-only-on-some-projects).
 - **Vérifier maintenant**, qui vérifie que la connexion fonctionne toujours.
 - **Modifier la commande**, pour un serveur MCP local.
 - **Se déconnecter et retirer**, ou **Retirer** pour un serveur MCP.
@@ -60,6 +63,30 @@ Le menu au bout d’une ligne propose :
 Les boutons sous la liste connectent quelque chose de nouveau, comme **GitHub**, **Google** ou **Serveur MCP**.
 Vous pouvez aussi demander à votre second de connecter quelque chose.
 Une connexion reste toujours à faire par vous, donc votre second vous apporte une carte qui ouvre cet onglet.
+
+## Utiliser une connexion dans certains projets seulement {#use-a-connection-only-on-some-projects}
+
+**Utiliser pour**, dans le menu d’une ligne, fixe les projets qui peuvent utiliser cette connexion : **Tous les projets**, par défaut, ou **Projets choisis**, que vous cochez dans une liste qui s’ouvre sous la ligne.
+Une ligne limitée indique combien, par exemple **2 projets** ; pointez dessus pour voir lesquels.
+Une connexion ajoutée plus tard commence sur **Tous les projets**.
+
+Le travail d’un projet n’atteint que les connexions sur **Tous les projets** et celles qui le nomment.
+Un équipier d’un projet laissé de côté ne voit pas la connexion, et un appel vers elle est refusé.
+Le travail qui n’appartient à aucun projet n’atteint que les connexions sur **Tous les projets** : les appels de votre second lui-même, vos panneaux, et une automatisation sans projet.
+Votre second sait quand même où une connexion limitée sert, et confie le travail qui en a besoin à une tâche de l’un de ces projets.
+Une automatisation d’un projet que la connexion liste apporte ses événements à votre second dans le cadre de cette automatisation, puisque votre second lit ce que chaque automatisation apporte.
+Une automatisation dont le projet ne peut pas utiliser la connexion qu’elle écoute attend, et repart d’elle-même dès que vous changez **Utiliser pour** ou le projet de l’automatisation.
+
+**Utiliser pour** ne fait que restreindre la portée d’une connexion.
+Chaque action garde sa propre règle, et vous seul pouvez changer **Utiliser pour**.
+
+Les lignes GitHub, GitLab, GitHub Enterprise et Bitbucket n’ont pas **Utiliser pour** : un projet utilise la connexion de l’endroit où il se trouve.
+
+Pour séparer le personnel et le travail, connectez chacun sur une ligne à part, par exemple deux lignes Slack ou deux serveurs MCP, et donnez à chacune son propre **Utiliser pour**.
+Le travail de vos projets personnels atteint alors votre Slack personnel, et celui de vos projets de travail votre Slack professionnel.
+Il n’y a rien à basculer.
+
+La page d’un projet liste les connexions que son travail peut atteindre ; voir [Projets](/fr/projects/#the-integrations-a-project-uses).
 
 ## GitHub, GitLab, GitHub Enterprise et Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

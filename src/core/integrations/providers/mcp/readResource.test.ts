@@ -63,6 +63,7 @@ function serviceIn(root: string, allowances: IntegrationAllowance[] = []) {
   const asks: IntegrationAsk[] = [];
   let service: IntegrationsService | undefined;
   service = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [binding(root, () => service?.changed())],
     store: new IntegrationSettingsStore(root),
     asks: {

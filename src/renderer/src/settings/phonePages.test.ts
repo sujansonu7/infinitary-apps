@@ -3,6 +3,7 @@ import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { automationRuleSchema, automationRunSchema, eventsWords } from "@shared/automation";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
+import { integrationViewSchema } from "@shared/integrations";
 import { quotaSnapshotViewSchema } from "@shared/quota";
 import { repoViewSchema } from "@shared/repos";
 import { runbookViewSchema } from "@shared/runbooks";
@@ -332,6 +333,71 @@ describe("the phone's page of an event rule that says what it waits for", () => 
 });
 
 /**
+ * An event rule whose connection's Use on leaves its project out waits
+ * without looking (docs/automation.md, "Events"), and its page's When says
+ * so, as the computer's Automation does, until Use on lists its project.
+ * Fixture: the connection as the integrations view sends it, parsed by the
+ * published schema.
+ */
+describe("the phone's page of an event rule its connection's Use on leaves out", () => {
+  const view = (useOn: string[]) => ({
+    integrations: [
+      integrationViewSchema.parse({
+        id: "stand-in",
+        kind: "stand-in",
+        name: "Stand-in",
+        account: null,
+        health: "ok",
+        paused: false,
+        actions: [],
+        useOn,
+      }),
+    ],
+    addable: [],
+  });
+  const when = (useOn: string[]) =>
+    automationRulePage({
+      rule: automationRuleSchema.parse({
+        ...eventRule("enabled"),
+        spec: { kind: "event", integration: "stand-in", event: "item_arrived" },
+        projectId: "proj-blog",
+      }),
+      dates: [],
+      runs: [],
+      projects: [],
+      integrations: view(useOn),
+      home: "Studio",
+      now: NOW,
+    }).facts.find((fact) => fact.term === m.settingsAutomationWhen())?.value;
+
+  it("says it waits, naming the connection, while its project is not listed", () => {
+    expect(when(["proj-acme"])).toBe(m.settingsAutomationUseOnWhen({ integration: "Stand-in" }));
+  });
+
+  it("names what it listens for again once its project is listed", () => {
+    expect(when(["proj-blog"])).toBe("An item arrives in Stand-in");
+  });
+
+  it("says a rule with no project waits until the connection is on All projects", () => {
+    const page = automationRulePage({
+      rule: automationRuleSchema.parse({
+        ...eventRule("enabled"),
+        spec: { kind: "event", integration: "stand-in", event: "item_arrived" },
+      }),
+      dates: [],
+      runs: [],
+      projects: [],
+      integrations: view(["proj-acme"]),
+      home: "Studio",
+      now: NOW,
+    });
+    expect(page.facts.find((fact) => fact.term === m.settingsAutomationWhen())?.value).toBe(
+      m.settingsAutomationUseOnWhenNoProject({ integration: "Stand-in" }),
+    );
+  });
+});
+
+/**
  * A draft from a repository's files was not set up by the first mate, so its
  * page names its file and never says it was (docs/project-files.md, "In
  * Settings and on the phone"). Fixture: a rule as the home lists a file
@@ -502,6 +568,49 @@ describe("the phone's pages once an account's Use on limits it to some projects"
         home: "Studio",
       }).projects[0]?.notes,
     ).toEqual([{ text: m.settingsProjectsAccountsNone(), warn: true }]);
+  });
+
+  // A connection's Use on, as the computer's read-only Integrations row
+  // words it (docs/integrations.md, "Use on").
+  const connection = (id: string, name: string, useOn?: string[]) =>
+    integrationViewSchema.parse({
+      id,
+      kind: "mcp",
+      name,
+      account: null,
+      health: "ok",
+      paused: false,
+      actions: [],
+      ...(useOn ? { useOn } : {}),
+    });
+  const integrationNotes = (...integrations: ReturnType<typeof connection>[]) =>
+    projectsPage({
+      repos: [harbour],
+      projects: [harbourProject],
+      folder: null,
+      devices: [mini("in-reach")],
+      accounts: [personal],
+      integrations: { integrations, addable: [] },
+      home: "Studio",
+    }).projects[0]?.notes;
+
+  it("names the connections a project may reach once any is limited", () => {
+    const work = connection("mcp-work", "Work Slack", ["proj-harbour"]);
+    const other = connection("mcp-home", "Personal Slack", ["proj-other"]);
+    const notion = connection("mcp-notion", "Notion");
+    expect(integrationNotes(work, other, notion)).toEqual([
+      {
+        text: m.settingsProjectsIntegrationsLine({ integrations: "Work Slack and Notion" }),
+        warn: false,
+      },
+    ]);
+    expect(integrationNotes(notion)).toEqual([]);
+  });
+
+  it("says None when the project reaches no connection", () => {
+    expect(integrationNotes(connection("mcp-home", "Personal Slack", ["proj-other"]))).toEqual([
+      { text: m.settingsProjectsIntegrationsNone(), warn: false },
+    ]);
   });
 });
 

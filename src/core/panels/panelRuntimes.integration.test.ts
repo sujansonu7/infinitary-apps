@@ -305,6 +305,7 @@ describe("a panel's background work reaches its integrations", () => {
   it("calls GitHub as the panel through the integration, and is refused what its manifest does not name", async () => {
     const sent: { panel: string; path: string }[] = [];
     const integrations = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [
         githubIntegration({
           signIns: {

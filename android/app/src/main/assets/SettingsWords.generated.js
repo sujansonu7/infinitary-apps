@@ -10021,6 +10021,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Turn on this automation?`;
   }
+  function settingsAutomationUseOnWhen(input) {
+    const integration = input.integration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الانتظار: ${integration} لا يُستخدم في مشروع هذه الأتمتة`;
+      case "de":
+        return `Wartet: ${integration} wird für das Projekt dieser Automatisierung nicht verwendet`;
+      case "es":
+        return `Esperando: ${integration} no se usa en el proyecto de esta automatización`;
+      case "fr":
+        return `En attente : le projet de cette automatisation n’utilise pas ${integration}`;
+      case "ja":
+        return `待機中: ${integration} の使用先にこの自動化のプロジェクトが入っていません`;
+      case "ko":
+        return `기다리는 중: ${integration}의 사용 범위에 이 자동화의 프로젝트가 없어요`;
+      case "pt-BR":
+        return `Aguardando: o projeto desta automação não usa ${integration}`;
+      case "ru":
+        return `Ждёт: ${integration} не используется в проекте этой автоматизации`;
+      case "vi":
+        return `Đang chờ: ${integration} không được dùng cho dự án của tự động hóa này`;
+      case "zh-Hans":
+        return `正在等待：${integration} 不用于此自动化的项目`;
+      case "zh-Hant":
+        return `正在等待：${integration} 不用於這個自動化的專案`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ: ${integration} îš ñöţ ûšéð öñ ţĥîš áûţöɱáţîöñ'š þŕöĵéçţ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting: ‬${integration}‮ is not used on this automation's project‬`;
+    }
+    return `Waiting: ${integration} is not used on this automation's project`;
+  }
+  function settingsAutomationUseOnWhenNoProject(input) {
+    const integration = input.integration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الانتظار: ليس لهذه الأتمتة مشروع، فهي تنتظر حتى يُستخدم ${integration} في «كل المشاريع»`;
+      case "de":
+        return `Wartet: Diese Automatisierung hat kein Projekt und wartet, bis ${integration} für „Alle Projekte“ verwendet wird`;
+      case "es":
+        return `Esperando: esta automatización no tiene proyecto, así que espera hasta que ${integration} se use en «Todos los proyectos»`;
+      case "fr":
+        return `En attente : cette automatisation n’a pas de projet, elle attend donc que ${integration} soit utilisé pour « Tous les projets »`;
+      case "ja":
+        return `待機中: この自動化にはプロジェクトがないため、${integration} の使用先が「すべてのプロジェクト」になるまで待ちます`;
+      case "ko":
+        return `기다리는 중: 이 자동화에는 프로젝트가 없어서 ${integration}의 사용 범위가 모든 프로젝트가 될 때까지 기다려요`;
+      case "pt-BR":
+        return `Aguardando: esta automação não tem projeto, então espera até ${integration} ser usado em “Todos os projetos”`;
+      case "ru":
+        return `Ждёт: у этой автоматизации нет проекта, поэтому она ждёт, пока для ${integration} не выберут «Все проекты»`;
+      case "vi":
+        return `Đang chờ: tự động hóa này không có dự án, nên sẽ chờ đến khi ${integration} được dùng cho Tất cả dự án`;
+      case "zh-Hans":
+        return `正在等待：此自动化没有项目，要等 ${integration} 用于“所有项目”`;
+      case "zh-Hant":
+        return `正在等待：這個自動化沒有專案，要等 ${integration} 用於「所有專案」`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ: ţĥîš áûţöɱáţîöñ ĥáš ñö þŕöĵéçţ, šö îţ ŵáîţš ûñţîļ ${integration} îš ûšéð öñ Åļļ þŕöĵéçţš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting: this automation has no project, so it waits until ‬${integration}‮ is used on All projects‬`;
+    }
+    return `Waiting: this automation has no project, so it waits until ${integration} is used on All projects`;
+  }
   function settingsAutomationVersion(input) {
     const version2 = input.version;
     switch (currentLanguage()) {
@@ -12154,6 +12218,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮When a crewmate reviews a pull request someone else opened on this project, its comment opens with this line.‬`;
     }
     return `When a crewmate reviews a pull request someone else opened on this project, its comment opens with this line.`;
+  }
+  function settingsProjectsIntegrationsLine(input) {
+    const integrations = input.integrations;
+    switch (currentLanguage()) {
+      case "ar":
+        return `التكاملات: ${integrations}`;
+      case "de":
+        return `Integrationen: ${integrations}`;
+      case "es":
+        return `Integraciones: ${integrations}`;
+      case "fr":
+        return `Intégrations : ${integrations}`;
+      case "ja":
+        return `連携: ${integrations}`;
+      case "ko":
+        return `연동: ${integrations}`;
+      case "pt-BR":
+        return `Integrações: ${integrations}`;
+      case "ru":
+        return `Интеграции: ${integrations}`;
+      case "vi":
+        return `Tích hợp: ${integrations}`;
+      case "zh-Hans":
+        return `集成：${integrations}`;
+      case "zh-Hant":
+        return `整合：${integrations}`;
+      case "en-XA":
+        return `[Îñţéĝŕáţîöñš: ${integrations} ~~~~~]`;
+      case "ar-XB":
+        return `‮Integrations: ‬${integrations}`;
+    }
+    return `Integrations: ${integrations}`;
+  }
+  function settingsProjectsIntegrationsNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء. اضبط «الاستخدام في» لاتصال من الإعدادات ← التكاملات.`;
+      case "de":
+        return `Keine. Leg „Verwenden für“ einer Verbindung unter Einstellungen → Integrationen fest.`;
+      case "es":
+        return `Ninguna. Ajusta el «Usar en» de una conexión en Configuración → Integraciones.`;
+      case "fr":
+        return `Aucune. Réglez « Utiliser pour » d’une connexion dans Réglages → Intégrations.`;
+      case "ja":
+        return `ありません。接続の使用先は 設定 → 連携 で設定します。`;
+      case "ko":
+        return `없습니다. 연결의 사용 범위는 설정 → 연동에서 정합니다.`;
+      case "pt-BR":
+        return `Nenhuma. Defina o “Usar em” de uma conexão em Ajustes → Integrações.`;
+      case "ru":
+        return `Нет. Задайте «Использовать в» для подключения в разделе «Настройки → Интеграции».`;
+      case "vi":
+        return `Không có. Đặt mục Dùng cho của một kết nối trong Cài đặt → Tích hợp.`;
+      case "zh-Hans":
+        return `没有。在 设置 → 集成 中设置连接的“用于”。`;
+      case "zh-Hant":
+        return `沒有。在 設定 → 整合 中設定連線的「用於」。`;
+      case "en-XA":
+        return `[Ñöñé. Šéţ á çöññéçţîöñ'š Ûšé öñ îñ Šéţţîñĝš → Îñţéĝŕáţîöñš. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮None. Set a connection's Use on in Settings → Integrations.‬`;
+    }
+    return `None. Set a connection's Use on in Settings → Integrations.`;
   }
   function settingsProjectsNone() {
     switch (currentLanguage()) {
@@ -18806,6 +18933,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     prompt: string(),
     /** The project its prompt is about, when it has one. */
     projectId: string().optional(),
+    /**
+     * The project its connection's Use on reads, when that is not
+     * `projectId` (docs/integrations.md, "Use on"): a hold's, a start gate's
+     * or a put-off's rule reads its task's, null when that task has none.
+     * Absent on every other rule, which reads `projectId`.
+     */
+    useOnProjectId: string().nullable().optional(),
     /** Its standing answers to offers to start work; absent when it has none. */
     standingStarts: automationStandingStartsSchema.optional(),
     revision: number().int(),
@@ -20817,6 +20951,7 @@ ${events}` : prompt;
     )
   });
   const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket"];
+  const SERVER_INTEGRATION_KINDS = ["gitlab", "github-enterprise", "bitbucket"];
   const CHANGE_REQUEST_HOSTS = {
     github: {
       kind: "github",
@@ -20923,6 +21058,9 @@ ${events}` : prompt;
   function changeRequestHost(kind) {
     const known = changeRequestKind(kind);
     return known ? CHANGE_REQUEST_HOSTS[known] : void 0;
+  }
+  function isServerIntegration(kind) {
+    return SERVER_INTEGRATION_KINDS.some((entry) => entry === kind);
   }
   function serverFactsAt(kind, host) {
     const facts = changeRequestHost(kind);
@@ -26249,6 +26387,23 @@ ${events}` : prompt;
     }
     return entries;
   }
+  function takesUseOn(kind) {
+    return kind !== "github" && kind !== "inbox" && !isServerIntegration(kind);
+  }
+  function projectIntegrationNames(rows, projectId) {
+    const limitable = rows.filter((row) => takesUseOn(row.kind));
+    if (!limitable.some((row) => row.useOn !== void 0)) return void 0;
+    return limitable.filter((row) => !row.paused && usedOn(row.useOn, projectId)).map((row) => row.name);
+  }
+  function automationUseOnWhen(rule, view) {
+    const spec = rule.spec;
+    if (spec.kind !== "event") return void 0;
+    const integration = view?.integrations.find((one) => one.id === spec.integration);
+    if (!integration || !takesUseOn(integration.kind)) return void 0;
+    const projectId = rule.useOnProjectId !== void 0 ? rule.useOnProjectId : rule.projectId ?? null;
+    if (usedOn(integration.useOn, projectId)) return void 0;
+    return projectId === null ? settingsAutomationUseOnWhenNoProject({ integration: integration.name }) : settingsAutomationUseOnWhen({ integration: integration.name });
+  }
   const PROJECT_POLICY_WORDS = {
     /**
      * What "Where changes go" says on every project but the personal
@@ -26745,8 +26900,8 @@ ${events}` : prompt;
       foot: PHONE_SETTINGS_WORDS.accountsThere(home)
     };
   }
-  function ruleWhen(rule) {
-    return rule.stopped ? AUTOMATION_SHEET_WORDS.stoppedWhen : automationWhenWords(rule.spec, rule.when);
+  function ruleWhen(rule, integrations) {
+    return rule.stopped ? AUTOMATION_SHEET_WORDS.stoppedWhen : automationUseOnWhen(rule, integrations) ?? automationWhenWords(rule.spec, rule.when);
   }
   function runsNext(rule) {
     return rule.state === "enabled" && rule.nextFire !== null;
@@ -26774,7 +26929,8 @@ ${events}` : prompt;
           id: rule.id,
           title: automationRuleTitle(rule),
           tone: automationStateTone(rule),
-          when: ruleWhen(rule),
+          // The list reads no connections, so its When is the rule's own.
+          when: ruleWhen(rule, null),
           next: {
             ...runsNext(rule) ? { term: PHONE_SETTINGS_WORDS.nextRun } : {},
             value: automationNextWords(rule)
@@ -26857,7 +27013,7 @@ ${events}` : prompt;
         ...fileNotes(rule)
       ],
       facts: [
-        { term: settingsAutomationWhen(), value: ruleWhen(rule) },
+        { term: settingsAutomationWhen(), value: ruleWhen(rule, input.integrations) },
         ...calendar ? [
           {
             term: settingsAutomationTimeZone(),
@@ -27055,6 +27211,7 @@ ${events}` : prompt;
       const cost = personal ? void 0 : costOf(repo.costLimit);
       const projectId = projectOf.get(repo.id);
       const accounts = personal || !projectId ? void 0 : projectAccountNames(input.accounts ?? [], devices ?? [], projectId);
+      const integrations = personal || !projectId || !input.integrations ? void 0 : projectIntegrationNames(input.integrations.integrations, projectId);
       const rigorFromFile = repo.fileSettings?.settings.rigor !== void 0 ? repo.fileSettings.commit : void 0;
       return {
         id: repo.id,
@@ -27110,6 +27267,14 @@ ${events}` : prompt;
             {
               text: accounts.length > 0 ? settingsProjectsAccountsLine({ accounts: formatList(accounts) }) : settingsProjectsAccountsNone(),
               warn: accounts.length === 0
+            }
+          ] : [],
+          ...integrations ? [
+            {
+              text: integrations.length > 0 ? settingsProjectsIntegrationsLine({
+                integrations: formatList(integrations)
+              }) : settingsProjectsIntegrationsNone(),
+              warn: false
             }
           ] : [],
           ...repo.batchesOffered !== false && repo.origin && repo.host && !hostTakesBatches(repo.host) ? [{ text: batchNoHostWords(), warn: false }] : []

@@ -14,6 +14,7 @@ import {
   automationZoneOf,
 } from "@shared/automationWords";
 import * as m from "@shared/i18n/messages.generated";
+import type { IntegrationsView } from "@shared/integrations";
 import type { ProjectView } from "@shared/tasks";
 import type React from "react";
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -28,6 +29,8 @@ import { AutomationSetup } from "./AutomationSetup";
 import { messageOf } from "./automationParts";
 import { AUTOMATION_SHEET_WORDS, blankForm, formOf } from "./automationWords";
 import { KEPT_ITEM_PREFIX, KeptRunning } from "./KeptRunning";
+import { useIntegrationsView } from "./ProjectIntegrations";
+import { automationUseOnWhen } from "./projectIntegrationsWords";
 import { LABEL_GAP, ROW_GAP, SettingError } from "./settingRows";
 
 /** The parts of a saved automation's page past its header, one at a time. */
@@ -52,6 +55,8 @@ export function AutomationTab() {
   const [part, setPart] = useState<Part>("setup");
   const [error, setError] = useState<string | null>(null);
   const [projects, setProjects] = useState<ProjectView[]>([]);
+  // The connections, so a rule a connection's Use on leaves out says why it waits.
+  const integrations = useIntegrationsView();
   const arrival = useShellStore((s) =>
     s.settingsItem?.section === "automation" ? s.settingsItem.item : null,
   );
@@ -217,6 +222,7 @@ export function AutomationTab() {
               key="new"
               rule={undefined}
               projects={projects}
+              integrations={integrations}
               part="setup"
               onPart={setPart}
               onSaved={(rule) => setSelected(rule.id)}
@@ -228,6 +234,7 @@ export function AutomationTab() {
               key={`${current.id}-${current.revision}-${current.state}`}
               rule={current}
               projects={projects}
+              integrations={integrations}
               part={part}
               onPart={setPart}
               onSaved={(rule) => setSelected(rule.id)}
@@ -262,6 +269,7 @@ const PART_WORDS: Record<Part, () => string> = {
 function Sheet({
   rule,
   projects,
+  integrations,
   part,
   onPart,
   onSaved,
@@ -269,6 +277,7 @@ function Sheet({
 }: {
   rule: AutomationRule | undefined;
   projects: readonly ProjectView[];
+  integrations: IntegrationsView | null;
   part: Part;
   onPart: (part: Part) => void;
   onSaved: (rule: AutomationRule) => void;
@@ -322,7 +331,12 @@ function Sheet({
           padding: "18px 18px var(--space-3)",
         }}
       >
-        <Header rule={rule} busy={busy} onToggle={() => void toggle()} />
+        <Header
+          rule={rule}
+          integrations={integrations}
+          busy={busy}
+          onToggle={() => void toggle()}
+        />
         <SettingError error={error} />
         <NoteSlot rule={rule} />
       </div>
@@ -358,10 +372,12 @@ function Sheet({
 /** The name as the title; the state with its dot, the schedule, the next run and who set it up. */
 function Header({
   rule,
+  integrations,
   busy,
   onToggle,
 }: {
   rule: AutomationRule | undefined;
+  integrations: IntegrationsView | null;
   busy: boolean;
   onToggle: () => void;
 }) {
@@ -404,7 +420,8 @@ function Header({
               ·{" "}
               {rule.stopped
                 ? AUTOMATION_SHEET_WORDS.stoppedWhen
-                : automationWhenWords(rule.spec, rule.when)}
+                : (automationUseOnWhen(rule, integrations) ??
+                  automationWhenWords(rule.spec, rule.when))}
             </span>
             {nextFire !== null && (
               <span>

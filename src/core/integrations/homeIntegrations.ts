@@ -68,7 +68,7 @@ export function startHomeIntegrations(options: {
   /** Secrets, where a sign-in keeps its key (docs/integrations.md, "Keys"). */
   keys: IntegrationKeys;
   gateway: GithubGatewayService;
-  tasks: Pick<TaskService, "delivery" | "get" | "listLive" | "note">;
+  tasks: Pick<TaskService, "delivery" | "get" | "listLive" | "note" | "projects">;
   /** The decision models, built after the integrations and read only once a call would ask (INF-7339 piece 6). */
   decisions: () => InsideJobModels;
   /** A panel holds words from outside no longer than their kind does. */
@@ -232,6 +232,14 @@ export function startHomeIntegrations(options: {
     readers: {
       is: (taskId) => tasks.get(taskId)?.shape?.unsafe_data_reader === true,
       holds: (taskId, what) => tasks.delivery.markReaderHolds(taskId, what),
+    },
+    // Use on (docs/integrations.md, "Use on"): a task's work reaches what its project may use.
+    projects: {
+      of: (taskId) => tasks.get(taskId)?.projectId ?? null,
+      named: (projectId) => {
+        const project = tasks.projects.get(projectId);
+        return project ? { key: project.key, name: project.name } : undefined;
+      },
     },
     deleteOutside: () => options.deleteOutside(),
     // A decision model may place a call inside a job the captain allowed (INF-7339 piece 6).

@@ -113,6 +113,7 @@ describe("an unsafe data reader's integrations", () => {
     const present = vi.fn();
     const holds: { taskId: string; what: string }[] = [];
     const service = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [mcp, items, github],
       store,
       asks: {

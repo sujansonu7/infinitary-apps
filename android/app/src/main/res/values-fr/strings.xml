@@ -5400,6 +5400,8 @@
     <string name="settingsAutomationTurnOnQuestion">Activer cette automatisation ?</string>
     <string name="settingsAutomationUpdateForTimes">Cette automatisation s’exécute plusieurs fois par jour, ce que cette version de l’app ne peut pas afficher. Mettez l’app à jour pour la modifier.</string>
     <string name="settingsAutomationUpdateHomeForTimes">Mettez Infinitary à jour sur l’ordinateur où vit votre second avant de donner plusieurs heures par jour à une automatisation.</string>
+    <string name="settingsAutomationUseOnWhen">En attente : le projet de cette automatisation n’utilise pas %1$s</string>
+    <string name="settingsAutomationUseOnWhenNoProject">En attente : cette automatisation n’a pas de projet, elle attend donc que %1$s soit utilisé pour « Tous les projets »</string>
     <string name="settingsAutomationVersion">version %1$s</string>
     <string name="settingsAutomationWed">Mer</string>
     <string name="settingsAutomationWednesday">Mercredi</string>
@@ -6283,6 +6285,7 @@
     <string name="settingsIntegrationsThroughCli">via GitHub CLI</string>
     <string name="settingsIntegrationsTitle">Intégrations</string>
     <string name="settingsIntegrationsUnreachable">injoignable</string>
+    <string name="settingsIntegrationsUseOnUnread">Le « Utiliser pour » enregistré de cette connexion n’a pas pu être lu : aucun projet ne l’utilise tant que vous n’enregistrez pas à nouveau son « Utiliser pour ».</string>
     <string name="settingsKeepHomeFailed">Votre second n’a pas pu en garder un. Réessayez.</string>
     <string name="settingsKeepHomeHere">Garder celui-ci</string>
     <string name="settingsKeepHomeLabel">Deux seconds</string>
@@ -6756,6 +6759,10 @@
     <string name="settingsProjectsFolderSave">Enregistrer</string>
     <string name="settingsProjectsFolderUseDefault">Utiliser le dossier par défaut</string>
     <string name="settingsProjectsGroupNameDescription">Votre projet garde sa clé %1$s et son historique. Chaque dépôt garde son propre nom.</string>
+    <string name="settingsProjectsIntegrations">Intégrations</string>
+    <string name="settingsProjectsIntegrationsDescription">Les connexions que le travail de ce projet peut atteindre. Modifiez le réglage « Utiliser pour » d’une connexion dans Réglages → Intégrations.</string>
+    <string name="settingsProjectsIntegrationsLine">Intégrations : %1$s</string>
+    <string name="settingsProjectsIntegrationsNone">Aucune. Réglez « Utiliser pour » d’une connexion dans Réglages → Intégrations.</string>
     <string name="settingsProjectsIntro">Ajoutez un projet ici ou demandez-le à votre second, et ouvrez-en un pour changer son fonctionnement. Une ligne indique seulement ce qui diffère d’un nouveau projet, qui est proposé en demandes de tirage là où il est hébergé, attend votre accord avant de fusionner, prend le soin Par défaut et s’exécute sur un ordinateur choisi automatiquement.</string>
     <string name="settingsProjectsLabel">Projets</string>
     <string name="settingsProjectsMoveChoose">Choisir un projet</string>

@@ -98,6 +98,7 @@ async function fixture() {
   seedTask(tasks, { id: "task-1", title: "File the bug", status: "idle" });
   const pushed: string[] = [];
   const integrations = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [linear(api.base)],
     store: new IntegrationSettingsStore(dir),
     asks: {

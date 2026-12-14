@@ -37,6 +37,12 @@ export type HoldRuleScheduler = {
   ): ScheduleRecord;
   cancel(id: string): boolean;
   checkEvent(spec: ScheduleSpec): unknown;
+  /**
+   * Why a rule on this event tied to the task would never look, its
+   * integration's Use on leaving the task's project out; undefined when it
+   * would (`Scheduler.refusedByUseOn`).
+   */
+  refusedByUseOn(spec: ScheduleSpec, link: { task: string }): string | undefined;
   /** The rules that end a hold: one task's, or every task's. */
   linked(taskId?: string): ScheduleRecord[];
   /** Once the rule's first look answered: whether it holds its place in its event. */
@@ -243,6 +249,10 @@ export class HoldRules {
     }
     const task = this.host.tasks.get(taskId);
     const name = task?.key || taskId;
+    // A rule its integration's Use on leaves out would never look, so nothing would end the hold sooner.
+    const leftOut = rules.refusedByUseOn(spec, { task: taskId });
+    // i18n-exempt: a tool answer served to the first mate, not shown to a person
+    if (leftOut) return { ok: false, text: `${leftOut} ${notHeld(name)}` };
     // The move this hold answers: the task's hold and its last turn now.
     const asked = lastMove(task);
     const rule = rules.create(
@@ -283,10 +293,17 @@ export class HoldRules {
     rules.cancel(rule.id);
     if (held) return held;
     if (now) return { ok: false, text: now };
+    if (ran)
+      return {
+        ok: false,
+        text: `${spec.event} from ${spec.integration} came while its watch started, so ${name} is not held for it; any hold it had stands.`,
+      };
+    // Use on may have narrowed while the rule took its place.
+    const narrowed = rules.refusedByUseOn(spec, { task: taskId });
     return {
       ok: false,
-      text: ran
-        ? `${spec.event} from ${spec.integration} came while its watch started, so ${name} is not held for it; any hold it had stands.`
+      text: narrowed
+        ? `${narrowed} ${notHeld(name)}`
         : `${spec.integration} could not start watching for ${spec.event}, so nothing would end the hold sooner; ${name} is not held for it, and any hold it had stands. Hold it again, or without on_event.`,
     };
   }
@@ -407,6 +424,9 @@ export class HoldRules {
     const rules = this.rules;
     // i18n-exempt: joins lift's English answer and timeline note
     if (!rules) return lift("Automation is not running");
+    // A rule its integration's Use on leaves out would never look, and the part would wait for nothing.
+    const leftOut = rules.refusedByUseOn(eventSpec(event), { task: taskId });
+    if (leftOut) return lift(leftOut);
     let ruleId: string;
     try {
       ruleId = rules.create(
@@ -505,6 +525,12 @@ export class HoldRules {
       if (!stands) rules.cancel(rule.id);
     }
   }
+}
+
+/** A hold refused because nothing would watch for its event: what it leaves as it was. */
+function notHeld(name: string): string {
+  // i18n-exempt: a tool answer served to the first mate, not shown to a person
+  return `${name} is not held for it, and any hold it had stands. Hold it without on_event, or on an event its project may use.`;
 }
 
 function stepHoldRefusal(reason: string): string | undefined {

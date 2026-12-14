@@ -54,6 +54,7 @@ async function mcpWorld() {
     },
   });
   const integrations = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [binding],
     store: new IntegrationSettingsStore(root),
   });

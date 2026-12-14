@@ -229,6 +229,7 @@ it("keeps an old MCP ask and its event on the server after the GitHub name repai
     expect(ask).toMatchObject({ kind: "integration", integration: "mcp-github", place: "GitHub" });
     await legacy.service.dispose();
     upgraded = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [
         githubIntegration({
           signIns: {
@@ -355,6 +356,7 @@ describe("a server removed and replaced under the same name (INF-947)", () => {
     service.configure(id, { name: "Home notes" });
     await service.dispose();
     const restarted = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [
         mcpIntegration({
           root,

@@ -5400,6 +5400,8 @@
     <string name="settingsAutomationTurnOnQuestion">Ativar esta automação?</string>
     <string name="settingsAutomationUpdateForTimes">Esta automação roda várias vezes ao dia, o que esta versão do app não consegue mostrar. Atualize o app para alterá-la.</string>
     <string name="settingsAutomationUpdateHomeForTimes">Atualize o Infinitary no computador onde seu imediato mora antes de dar a uma automação vários horários por dia.</string>
+    <string name="settingsAutomationUseOnWhen">Aguardando: o projeto desta automação não usa %1$s</string>
+    <string name="settingsAutomationUseOnWhenNoProject">Aguardando: esta automação não tem projeto, então espera até %1$s ser usado em “Todos os projetos”</string>
     <string name="settingsAutomationVersion">versão %1$s</string>
     <string name="settingsAutomationWed">Qua</string>
     <string name="settingsAutomationWednesday">Quarta-feira</string>
@@ -6283,6 +6285,7 @@
     <string name="settingsIntegrationsThroughCli">pelo GitHub CLI</string>
     <string name="settingsIntegrationsTitle">Integrações</string>
     <string name="settingsIntegrationsUnreachable">não foi possível contatar</string>
+    <string name="settingsIntegrationsUseOnUnread">Não foi possível ler o “Usar em” salvo desta conexão, então nenhum projeto a usa até você salvar o “Usar em” de novo.</string>
     <string name="settingsKeepHomeFailed">Seu imediato não conseguiu manter um. Tente de novo.</string>
     <string name="settingsKeepHomeHere">Manter este</string>
     <string name="settingsKeepHomeLabel">Dois imediatos</string>
@@ -6756,6 +6759,10 @@
     <string name="settingsProjectsFolderSave">Salvar</string>
     <string name="settingsProjectsFolderUseDefault">Usar a padrão</string>
     <string name="settingsProjectsGroupNameDescription">Seu projeto mantém a chave %1$s e o histórico. Cada repositório mantém o próprio nome.</string>
+    <string name="settingsProjectsIntegrations">Integrações</string>
+    <string name="settingsProjectsIntegrationsDescription">As conexões que o trabalho deste projeto pode alcançar. Mude o “Usar em” de uma conexão em Ajustes → Integrações.</string>
+    <string name="settingsProjectsIntegrationsLine">Integrações: %1$s</string>
+    <string name="settingsProjectsIntegrationsNone">Nenhuma. Defina o “Usar em” de uma conexão em Ajustes → Integrações.</string>
     <string name="settingsProjectsIntro">Adicione um projeto aqui ou peça ao seu imediato, e abra um para mudar como ele funciona. Uma linha mostra só o que está diferente de um projeto novo, que é oferecido como solicitações de pull onde fica, espera sua palavra antes de mesclar, usa o cuidado Padrão e roda em um computador escolhido automaticamente.</string>
     <string name="settingsProjectsLabel">Projetos</string>
     <string name="settingsProjectsMoveChoose">Escolha um projeto</string>

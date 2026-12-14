@@ -59,19 +59,27 @@ const TAG: React.CSSProperties = {
   lineHeight: 1.5,
 };
 
-/** The quiet tag beside a limited account's name; nothing on All projects. */
+/**
+ * The quiet tag beside a limited account's name; nothing on All projects.
+ * `unread` is what it says on rest in place of the projects, when the
+ * row's saved Use on could not be read.
+ */
 export function UseOnTag({
   useOn,
   projects,
+  unread,
 }: {
   useOn: readonly string[] | undefined;
   projects: readonly UseOnProject[];
+  unread?: string;
 }) {
   const names = useOn ? namesOf(useOn, projects) : [];
   const words = useOn
-    ? names.length > 0
-      ? m.settingsSubscriptionsUseOnTagTitle({ projects: formatList(names) })
-      : m.settingsSubscriptionsUseOnCount({ count: useOn.length })
+    ? unread
+      ? unread
+      : names.length > 0
+        ? m.settingsSubscriptionsUseOnTagTitle({ projects: formatList(names) })
+        : m.settingsSubscriptionsUseOnCount({ count: useOn.length })
     : "";
   const rest = useRestLabel(words, { fact: true });
   if (!useOn) return null;

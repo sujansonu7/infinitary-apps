@@ -74,6 +74,7 @@ import {
 import { projectAccountNames } from "./projectAccountsWords";
 import { PROJECT_COST_WORDS } from "./projectCostWords";
 import { projectEntries } from "./projectGroups";
+import { automationUseOnWhen, projectIntegrationNames } from "./projectIntegrationsWords";
 import {
   batchNoHostWords,
   fileSettingWords,
@@ -429,10 +430,14 @@ export type PhoneAutomation = {
   foot: string;
 };
 
-function ruleWhen(rule: AutomationRule): string {
+/**
+ * A rule's When; a stopped one's waits for its integration, and one its
+ * connection's Use on leaves out says so, where the connections are read.
+ */
+function ruleWhen(rule: AutomationRule, integrations: IntegrationsView | null): string {
   return rule.stopped
     ? AUTOMATION_SHEET_WORDS.stoppedWhen
-    : automationWhenWords(rule.spec, rule.when);
+    : (automationUseOnWhen(rule, integrations) ?? automationWhenWords(rule.spec, rule.when));
 }
 
 function runsNext(rule: AutomationRule): boolean {
@@ -466,7 +471,8 @@ export function automationPage(input: { list: AutomationList; home: string }): P
         id: rule.id,
         title: automationRuleTitle(rule),
         tone: automationStateTone(rule),
-        when: ruleWhen(rule),
+        // The list reads no connections, so its When is the rule's own.
+        when: ruleWhen(rule, null),
         next: {
           ...(runsNext(rule) ? { term: PHONE_SETTINGS_WORDS.nextRun } : {}),
           value: automationNextWords(rule),
@@ -622,7 +628,7 @@ export function automationRulePage(input: RuleInput): PhoneRule {
       ...fileNotes(rule),
     ],
     facts: [
-      { term: m.settingsAutomationWhen(), value: ruleWhen(rule) },
+      { term: m.settingsAutomationWhen(), value: ruleWhen(rule, input.integrations) },
       ...(calendar
         ? [
             {
@@ -935,6 +941,8 @@ export function projectsPage(input: {
   devices: DeviceSignIns[] | null;
   /** This computer's accounts, for the accounts each project may use; absent from an older phone. */
   accounts?: AccountView[];
+  /** The computer's connections (`inf:integrations:list`), for the ones each project may reach; absent from an older phone. */
+  integrations?: IntegrationsView | null;
   home: string;
 }): PhoneProjects {
   const { repos, folder, devices, home } = input;
@@ -969,6 +977,11 @@ export function projectsPage(input: {
       personal || !projectId
         ? undefined
         : projectAccountNames(input.accounts ?? [], devices ?? [], projectId);
+    // Its Integrations row, read only, likewise once any connection is limited.
+    const integrations =
+      personal || !projectId || !input.integrations
+        ? undefined
+        : projectIntegrationNames(input.integrations.integrations, projectId);
     const rigorFromFile =
       repo.fileSettings?.settings.rigor !== undefined ? repo.fileSettings.commit : undefined;
     return {
@@ -1048,6 +1061,19 @@ export function projectsPage(input: {
                         ? m.settingsProjectsAccountsLine({ accounts: formatList(accounts) })
                         : m.settingsProjectsAccountsNone(),
                     warn: accounts.length === 0,
+                  },
+                ]
+              : []),
+            ...(integrations
+              ? [
+                  {
+                    text:
+                      integrations.length > 0
+                        ? m.settingsProjectsIntegrationsLine({
+                            integrations: formatList(integrations),
+                          })
+                        : m.settingsProjectsIntegrationsNone(),
+                    warn: false,
                   },
                 ]
               : []),

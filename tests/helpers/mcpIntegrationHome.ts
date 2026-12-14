@@ -73,6 +73,7 @@ export function serviceIn(
     ...signIn,
   });
   service = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [binding],
     store: new IntegrationSettingsStore(root),
     asks: {

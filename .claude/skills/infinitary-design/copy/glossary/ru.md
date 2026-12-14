@@ -70,6 +70,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | computer | компьютер | Every computer, never "Mac" or "машина" in a sentence. |
 | concept / finding | понятие / вывод | |
 | configuration profile (Mac) | профиль конфигурации | As macOS and the app's policy row name it; its settings payload is the «полезная нагрузка настроек». |
+| connection (an integration's row) | подключение | One row in Settings → Integrations; its Use on is «Использовать в», as an account's. |
 | connection file | файл подключений | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | разговор | Replaces session and transcript. |
 | could not start (the Tasks count) | сбой запуска | "1 сбой запуска": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Не удалось запустить". |

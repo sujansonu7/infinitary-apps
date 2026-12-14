@@ -85,6 +85,7 @@ function fixture(stand?: InsideJobModels, on: { gitlab?: boolean } = {}) {
   /** Each call held for the captain's card, as its task's approval card shows it. */
   const presented: string[] = [];
   const service = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [binding],
     store,
     asks: {

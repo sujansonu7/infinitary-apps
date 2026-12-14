@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#the-integrations-a-project-uses":
+    "ae1fef2fcfe5d210"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,12 @@ Một kho lưu trữ có thể tự đặt **Phạm vi**, **Độ kỹ lưỡng*
 Khi một tài khoản bị giới hạn bằng **Dùng cho**, trang của một dự án trong **Cài đặt → Dự án** sẽ hiển thị dòng **Tài khoản**: các tài khoản mà công việc của dự án có thể chạy trên đó, trên máy tính này và trên các máy tính khác của bạn.
 Để thay đổi, hãy mở menu của tài khoản trong **Cài đặt → Trí tuệ** và chọn **Dùng cho**; xem [Chọn tài khoản nào làm việc gì](/vi/subscriptions-and-quota/#choose-which-account-does-what).
 Nếu không tài khoản nào được phép chạy dự án, công việc của dự án sẽ chờ cho đến khi có một tài khoản được phép.
+
+## Các tích hợp mà một dự án dùng {#the-integrations-a-project-uses}
+
+Khi một kết nối bị giới hạn bằng **Dùng cho**, trang của một dự án trong **Cài đặt → Dự án** sẽ hiển thị dòng **Tích hợp**: các kết nối mà công việc của dự án được truy cập.
+Để thay đổi, hãy mở menu của kết nối trong **Cài đặt → Tích hợp** và chọn **Dùng cho**; xem [Chỉ dùng một kết nối cho một số dự án](/vi/integrations/#use-a-connection-only-on-some-projects).
+Nếu công việc của dự án không được truy cập kết nối nào, dòng này sẽ nói vậy.
 
 ## Gỡ bỏ một dự án {#remove-a-project}
 

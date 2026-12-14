@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#the-integrations-a-project-uses":
+    "ae1fef2fcfe5d210"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,12 @@ Un dépôt peut définir son propre **Périmètre**, son **Soin**, **Exiger les 
 Dès qu’un compte est limité avec **Utiliser pour**, la page d’un projet dans **Réglages → Projets** affiche une ligne **Comptes** : les comptes sur lesquels son travail peut tourner, sur cet ordinateur et sur vos autres ordinateurs.
 Pour la modifier, ouvrez le menu du compte dans **Réglages → Intelligence** et choisissez **Utiliser pour** ; voir [Choisir ce que fait chaque compte](/fr/subscriptions-and-quota/#choose-which-account-does-what).
 Si aucun compte ne peut faire tourner le projet, son travail attend qu’un compte le puisse.
+
+## Les intégrations d’un projet {#the-integrations-a-project-uses}
+
+Dès qu’une connexion est limitée avec **Utiliser pour**, la page d’un projet dans **Réglages → Projets** affiche une ligne **Intégrations** : les connexions que son travail peut atteindre.
+Pour la modifier, ouvrez le menu de la connexion dans **Réglages → Intégrations** et choisissez **Utiliser pour** ; voir [Utiliser une connexion dans certains projets seulement](/fr/integrations/#use-a-connection-only-on-some-projects).
+Si son travail ne peut en atteindre aucune, la ligne le dit.
 
 ## Retirer un projet {#remove-a-project}
 

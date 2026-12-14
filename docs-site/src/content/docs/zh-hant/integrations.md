@@ -3,7 +3,9 @@ source:
   start:
     "2a45f040d3491b41"
   "#where-integrations-live":
-    "9267803a718b9a80"
+    "5a16bc84ebaf9dd5"
+  "#use-a-connection-only-on-some-projects":
+    "a48af57d159354a1"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "aaf85f26d19f3420"
   "#google-gmail-calendar-drive-docs-and-sheets":
@@ -53,6 +55,7 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 每一列最後的選單有：
 
 - **已暫停**：開關打開時，誰都無法使用它。
+- **用於**：設定哪些專案可以使用它；參見[只在部分專案中使用某個連線](#use-a-connection-only-on-some-projects)。
 - **立即檢查**：檢查連線是否仍然正常。
 - **編輯命令**，適用於本機 MCP 伺服器。
 - **登出並移除**，MCP 伺服器則是 **移除**。
@@ -60,6 +63,30 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 清單下方的按鈕可以連結新的東西，例如 **GitHub**、**Google** 或 **MCP 伺服器**。
 你也可以請大副幫你連結。
 登入一定要由你自己完成，所以大副會給你一張卡片，用來開啟這個分頁。
+
+## 只在部分專案中使用某個連線 {#use-a-connection-only-on-some-projects}
+
+列選單中的 **用於** 設定哪些專案可以使用這個連線：預設的 **所有專案**，或在列下方開啟的清單裡勾選的 **選定的專案**。
+受限的列會顯示數量，例如 **2 個專案**；把指標停在上面就能看到是哪些專案。
+之後新增的連線一開始是 **所有專案**。
+
+專案裡的工作只能使用設為 **所有專案** 的連線，以及列出這個專案的連線。
+沒有被選到的專案裡的船員看不到這個連線，對它的呼叫會被拒絕。
+不屬於任何專案的工作只能使用設為 **所有專案** 的連線，包括大副自己的呼叫、你的面板，以及沒有專案的自動化。
+大副仍然知道受限的連線用在哪裡，會把需要它的工作交給其中某個專案裡的任務。
+在連線所列專案中的自動化，會把這個連線的事件當作該自動化的一部分交給大副，因為大副會讀取每個自動化帶來的內容。
+如果自動化的專案不能使用它所監聽的連線，它會等待；一旦你變更 **用於** 或這個自動化的專案，它就會自動恢復。
+
+**用於** 只會縮小連線能到達的範圍。
+每個動作都保留自己的規則，只有你能變更 **用於**。
+
+GitHub、GitLab、GitHub Enterprise 和 Bitbucket 的列沒有 **用於**：專案使用它所在之處的登入。
+
+要把個人和工作分開，就把它們各自連結成獨立的一列，例如兩列 Slack 或兩個 MCP 伺服器，並為每一列設定各自的 **用於**。
+這樣，個人專案裡的工作會使用你的個人 Slack，工作專案裡的工作會使用你的工作 Slack。
+不需要切換任何東西。
+
+專案頁面會列出它的工作可以使用的連線；參見[專案](/zh-hant/projects/#the-integrations-a-project-uses)。
 
 ## GitHub、GitLab、GitHub Enterprise 和 Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

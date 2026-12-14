@@ -81,6 +81,10 @@ describe("FirstmateAgent answer delivery", () => {
         new IntegrationsService({
           bindings: [notesBinding()],
           store: new IntegrationSettingsStore(scratchDir("infinitary-agent-integrations-")),
+          projects: {
+            of: (taskId) => f.tasks.get(taskId)?.projectId ?? null,
+            named: () => undefined,
+          },
           asks: {
             keep: (taskId, ask) => f.tasks.delivery.keepWriteAsk(taskId, ask),
             keepForFirstmate: (ask) => supervisor.integrationAsks.askIntegrationForFirstmate(ask),

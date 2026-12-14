@@ -20,8 +20,6 @@ import {
   SIGN_IN_WAIT_MS,
 } from "@shared/integrations";
 import { type Fence, fenced, fencedAnswer } from "@shared/outsideData";
-import type { PanelIntegrationUse } from "@shared/personal/contracts";
-import { undeclaredIntegrationMessage } from "@shared/personal/manifest";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
@@ -47,13 +45,14 @@ import {
   callOutcome,
   takenApproval,
 } from "./callAudit";
-import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
+import { IntegrationConnectionNames } from "./connectionNames";
 import { checkGrant, commandRevision, reconcileRows, replaceCommand } from "./connectionRows";
 import { saveDeliveredFile } from "./deliveredFile";
 import { eventShown, eventView } from "./eventViews";
 import { HELD_ROSTER_WORDS } from "./heldWords";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
 import { FIRSTMATE_READER } from "./outsideReads";
+import { type PanelReachHost, panelReach, panelRefusal, panelUse } from "./panelReach";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
 import { IntegrationPlaceKeeps } from "./placeKeeps";
 import {
@@ -73,6 +72,7 @@ import {
   type TaskIntegrations,
 } from "./serviceTypes";
 import type { IntegrationSettings } from "./store";
+import { IntegrationUseOn, type UseOnRow as Row } from "./useOnReach";
 import {
   actionSignature,
   IntegrationYeses,
@@ -92,6 +92,7 @@ import {
  * `infinitary-integrations-axi` read and call through it. A row is a
  * connection a kind's binding has now; its settings - name, paused, which
  * actions are off - are this service's, in `IntegrationSettingsStore`.
+ * Use on decides which callers reach a row at all (`useOnReach.ts`).
  */
 
 export {
@@ -142,11 +143,32 @@ export class IntegrationsService {
   private readonly yeses: IntegrationYeses;
   private readonly names: IntegrationConnectionNames;
   private readonly keeps: IntegrationPlaceKeeps;
+  private readonly useOn: IntegrationUseOn;
+  private readonly panels: PanelReachHost;
 
   constructor(private readonly options: IntegrationsServiceOptions) {
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
     this.keeps = new IntegrationPlaceKeeps(options.store, options.now ?? Date.now);
     this.names = new IntegrationConnectionNames(options.bindings, options.store, () => this.rows());
+    this.useOn = new IntegrationUseOn({
+      store: options.store,
+      projects: options.projects,
+      rows: () => this.rows(),
+      rowName: (row) => this.names.rowName(row),
+      isReader: (caller) => this.isReader(caller),
+    });
+    this.panels = {
+      rows: () => this.rows(),
+      find: (name) => this.find(name),
+      rowName: (row) => this.names.rowName(row),
+      useOn: this.useOn,
+      entry: (row) => this.rosterEntry(row),
+      show: (name) => this.show(name),
+      call: (caller, name, action, input) => this.call(caller, name, action, input),
+      look: (id, event, cursor, connection, reader) =>
+        this.look(id, event, cursor, undefined, connection, reader),
+      redact: (text) => this.redact(text),
+    };
   }
 
   /**
@@ -207,6 +229,7 @@ export class IntegrationsService {
           view.held ? HELD_ROSTER_WORDS[view.held] : undefined,
           view.renamed ? integrationRenameWords(view.renamed) : undefined,
           view.health === "needs_reauth" ? "needs a sign-in again" : undefined,
+          this.useOn.rosterFact(row),
         ].filter(Boolean);
         return facts.length > 0 ? `${view.name} (${facts.join(", ")})` : view.name;
       })
@@ -215,11 +238,14 @@ export class IntegrationsService {
 
   /**
    * Every integration a caller may reach, each action with its rule and the
-   * input names it requires; the whole input shape is `show`'s.
+   * input names it requires; the whole input shape is `show`'s. A task's
+   * holds only the rows its project may use, and no row's other projects.
    */
-  roster(): Record<string, unknown>[] {
+  roster(task?: IntegrationCaller): Record<string, unknown>[] {
     return [
-      ...this.rows().map((row) => this.rosterEntry(row)),
+      ...this.rows()
+        .filter((row) => !task || this.useOn.reaches(row, task))
+        .map((row) => this.rosterEntry(row, !task)),
       ...APP_EVENTS.map((source) => ({
         name: source.name,
         id: source.id,
@@ -229,7 +255,8 @@ export class IntegrationsService {
     ];
   }
 
-  private rosterEntry(row: Row): Record<string, unknown> {
+  /** One row as a list names it; the first mate's also names a limited row's projects. */
+  private rosterEntry(row: Row, useOnFact = false): Record<string, unknown> {
     const view = this.viewOf(row);
     return {
       name: view.name,
@@ -241,6 +268,7 @@ export class IntegrationsService {
       ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
       health: view.health,
       ...(view.paused ? { paused: true } : {}),
+      ...(useOnFact ? this.useOn.keys(row) : {}),
       ...(view.held ? { held: view.held, heldWhy: HELD_ROSTER_WORDS[view.held] } : {}),
       actions: row.connection.actions.map((spec) =>
         listedAction(
@@ -278,6 +306,7 @@ export class IntegrationsService {
       ...(view.paused ? { paused: true } : {}),
       ...(view.held ? { held: view.held, heldWhy: HELD_ROSTER_WORDS[view.held] } : {}),
       ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
+      ...this.useOn.keys(row),
       ...(row.connection.about ? { about: row.connection.about } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
@@ -341,6 +370,7 @@ export class IntegrationsService {
       ...(spec.checkFilter ? { checkFilter: spec.checkFilter } : {}),
       ...(spec.atOnce ? { atOnce: true } : {}),
       ...(row.settings.paused ? { paused: true } : {}),
+      ...(row.useOn ? { useOn: [...row.useOn] } : {}),
     };
   }
 
@@ -364,7 +394,7 @@ export class IntegrationsService {
       keepAsk(
         {
           ...this.asked(caller, row, view.name, spec, parsed),
-          reason: caller.kind === "panel" ? this.panelUse(caller.panel, row)?.why : reason,
+          reason: caller.kind === "panel" ? panelUse(this.panels, caller.panel, row)?.why : reason,
         },
         this.options.asks,
       );
@@ -380,6 +410,12 @@ export class IntegrationsService {
       runs || reader || caller.kind !== "task"
         ? undefined
         : await this.insideJob(caller.taskId, row, view.name, spec, parsed, reason);
+    // Use on may have narrowed while a decision model read the call: no card across a limit.
+    const away =
+      runs || placed || reader || caller.kind !== "task"
+        ? undefined
+        : this.useOn.refusalNow(row.connection.id, caller);
+    if (away) return away;
     if (!runs && !placed) return audit(asks(), checked, "none", "asked");
     const at = placed ?? { row, view, spec };
     const { answer, unknown } = await this.run(at.row, at.view.name, at.spec.name, parsed, caller);
@@ -390,7 +426,7 @@ export class IntegrationsService {
       return keepConfirm(
         {
           ...this.asked(caller, at.row, at.view.name, at.spec, parsed),
-          reason: caller.kind === "panel" ? this.panelUse(caller.panel, row)?.why : reason,
+          reason: caller.kind === "panel" ? panelUse(this.panels, caller.panel, row)?.why : reason,
         },
         // No card of the app's own came before this call (INF-9048).
         { ...answer.confirm, unasked: true },
@@ -439,13 +475,14 @@ export class IntegrationsService {
     const host = { models: jobs.models, asks: this.options.asks, yeses: this.yeses };
     const placed = await screenCall(host, taskId, row.ref, name, spec, input, reason);
     const now = this.rows().find((entry) => entry.connection.id === row.connection.id);
+    const caller: IntegrationCaller = { kind: "task", taskId };
     if (!placed || !now || now.ref !== row.ref || now.settings.paused) return undefined;
+    if (!this.useOn.reaches(now, caller)) return undefined;
     const nowSpec = now.connection.actions.find((entry) => entry.name === spec.name);
     if (!nowSpec || now.settings.off?.includes(nowSpec.name) || nowSpec.unavailable)
       return undefined;
     if (actionSignature(nowSpec) !== actionSignature(spec)) return undefined;
     const view = this.viewOf(now);
-    const caller: IntegrationCaller = { kind: "task", taskId };
     const fits = nowSpec.input.safeParse(input).success && !this.isReader(caller);
     if (!fits || this.fileRefusal(caller, view.name, nowSpec)) return undefined;
     return stillHeld(host, taskId, now.ref, nowSpec, placed.yes)
@@ -467,7 +504,7 @@ export class IntegrationsService {
 
   /**
    * Every check a call passes before a rule decides it: the connection by
-   * its name, a panel's manifest, a reader's reach, paused, the kind's own
+   * its name, a panel's manifest, Use on, a reader's reach, paused, the kind's own
    * preparation, the action, Off, the input's schema and a file it would
    * save. A row asked ahead passes the same checks.
    */
@@ -480,12 +517,15 @@ export class IntegrationsService {
     | { row: Row; view: IntegrationView; spec: IntegrationActionSpec; parsed: unknown }
     | IntegrationAnswer
   > {
-    let row = this.find(name);
+    let row = this.find(name, undefined, caller);
     if (!("connection" in row)) return row;
     if (caller.kind === "panel") {
-      const unnamed = this.panelRefusal(caller.panel, row, { action });
+      const unnamed = panelRefusal(this.panels, caller.panel, row, { action });
       if (unnamed) return unnamed;
     }
+    // Before anything is kept or prepared: no card offers a yes across a limit.
+    const away = this.useOn.refusal(row, caller);
+    if (away) return away;
     if (this.isReader(caller) && READER_REFUSED_KINDS.has(row.binding.kind))
       return { text: READER_WORDS.forge, refused: "refused" };
     if (row.settings.paused)
@@ -501,7 +541,8 @@ export class IntegrationsService {
       this.panelRead(caller, row, this.names.rowName(row), action, text);
       return { text, refused: "refused" };
     }
-    row = this.find(name);
+    // Use on may have changed while the kind prepared.
+    row = this.reached(name, caller);
     if (!("connection" in row)) return row;
     if (row.ref !== ref) return { text: m.integrationsMcpEditChanged(), refused: "refused" };
     const view = this.viewOf(row);
@@ -694,6 +735,9 @@ export class IntegrationsService {
           ? // The captain's click runs exactly what was kept, as the panel that asked it.
             { kind: "panel", panel: { key: ask.panel.key, title: ask.panel.title, uses: [] } }
           : { kind: "task", taskId };
+    // A Use on narrowed since the ask was kept refuses on the click, and the ask is spent.
+    const away = this.useOn.refusal(row, caller);
+    if (away) return done({ kind: "refused", why: away.text });
     const noFile = this.fileRefusal(caller, view.name, spec);
     if (noFile) return done({ kind: "refused", why: noFile });
     // A row asked ahead keeps its task yes, for the scope its input still names, and runs nothing.
@@ -903,134 +947,11 @@ Do not repeat this call; read ${name} to check what happened first.`
   }
 
   /**
-   * The entry of a panel's manifest that names this row: the connection it
-   * names by name, id or reference is the row's (docs/integrations.md,
-   * "Names"), so a rename in Settings never strands it.
-   */
-  private panelUse(panel: PanelCaller, row: Row): PanelIntegrationUse | undefined {
-    return panel.uses.find((use) => {
-      const named = this.find(use.integration);
-      return "connection" in named && named.connection.id === row.connection.id;
-    });
-  }
-
-  /**
-   * Why a panel may not reach this row, action or event: its manifest names
-   * neither. Undefined when it does. One wording, the lint's too.
-   */
-  private panelRefusal(
-    panel: PanelCaller,
-    row: Row,
-    what?: { action: string } | { event: string },
-  ): IntegrationAnswer | undefined {
-    const use = this.panelUse(panel, row);
-    const name = this.viewOf(row).name;
-    if (!use) return { text: undeclaredIntegrationMessage(name), refused: "refused" };
-    if (what && "action" in what && !use.actions?.includes(what.action))
-      return { text: undeclaredIntegrationMessage(name, what), refused: "refused" };
-    if (what && "event" in what && !use.events?.includes(what.event))
-      return { text: undeclaredIntegrationMessage(name, what), refused: "refused" };
-    return undefined;
-  }
-
-  /**
    * One panel's reach (docs/integrations.md, "Panels"): the connections its
-   * manifest names, with only the actions and events it names, the same
-   * answers every caller gets, and its calls under each action's own rule.
+   * manifest names, with only the actions and events it names (`panelReach.ts`).
    */
   forPanel(panel: PanelCaller): PanelIntegrationsReach {
-    const caller: IntegrationCaller = { kind: "panel", panel };
-    const narrowed = (row: Row) => {
-      const use = this.panelUse(panel, row);
-      return use
-        ? { actions: new Set(use.actions ?? []), events: new Set(use.events ?? []) }
-        : undefined;
-    };
-    return {
-      list: () =>
-        this.rows().flatMap((row) => {
-          const use = narrowed(row);
-          if (!use) return [];
-          const entry = this.rosterEntry(row);
-          return [
-            {
-              ...entry,
-              actions: (entry.actions as { name: string }[]).filter((action) =>
-                use.actions.has(action.name),
-              ),
-              ...(entry.events
-                ? { events: (entry.events as string[]).filter((event) => use.events.has(event)) }
-                : {}),
-            },
-          ];
-        }),
-      show: (name) => {
-        const row = this.find(name);
-        if (!("connection" in row)) return row;
-        const unnamed = this.panelRefusal(panel, row);
-        if (unnamed) return unnamed;
-        const use = narrowed(row);
-        const shown = this.show(name);
-        if (isIntegrationAnswer(shown) || !use) return shown;
-        const { keys: _keys, ...rest } = shown;
-        return {
-          ...rest,
-          actions: (shown.actions as { name: string }[]).filter((action) =>
-            use.actions.has(action.name),
-          ),
-          ...(shown.events
-            ? {
-                events: (shown.events as { name: string; listen?: string }[])
-                  .filter((event) => use.events.has(event.name))
-                  .map(({ listen: _listen, ...event }) => event),
-              }
-            : {}),
-        };
-      },
-      call: (name, action, input) => this.call(caller, name, action, input),
-      look: async (name, event, cursor) => {
-        const row = this.find(name);
-        if (!("connection" in row)) return row;
-        const unnamed = this.panelRefusal(panel, row, { event });
-        if (unnamed) return unnamed;
-        const read = (failure: string | null) =>
-          panel.reads?.(
-            {
-              kind: "event",
-              integration: row.connection.id,
-              place: this.names.rowName(row),
-              event,
-            },
-            failure,
-            (row.connection.events?.find((spec) => spec.name === event)?.every ?? 0) * 60_000,
-          );
-        try {
-          const look = await this.look(
-            row.connection.id,
-            event,
-            cursor,
-            undefined,
-            row.ref,
-            caller,
-          );
-          read(null);
-          return look;
-        } catch (error) {
-          // The app's own refusal - paused, removed, no such event - is no failed read.
-          if (!(error instanceof IntegrationRefusal))
-            read(this.redact(error instanceof Error ? error.message : String(error)));
-          return {
-            text: this.redact(error instanceof Error ? error.message : String(error)),
-            refused: "refused",
-          };
-        }
-      },
-      every: (name, event) => {
-        const row = this.find(name);
-        if (!("connection" in row) || this.panelRefusal(panel, row, { event })) return undefined;
-        return row.connection.events?.find((spec) => spec.name === event)?.every;
-      },
-    };
+    return panelReach(this.panels, panel);
   }
 
   private allowed(row: Row, spec: IntegrationActionSpec): boolean {
@@ -1069,6 +990,12 @@ Do not repeat this call; read ${name} to check what happened first.`
     return integrationRule(this.allowed(row, spec), !row.settings.off?.includes(spec.name));
   }
 
+  /** The captain's Use on for one connection, the captain's own as `setRule` is (`useOnReach.ts`). */
+  setUseOn(id: string, projects: readonly string[] | null): IntegrationsView {
+    this.useOn.save(this.byId(id), projects);
+    return this.changed();
+  }
+
   /** Captain-only action-catalog setting, separate from agents' rename/pause changes. */
   setRule(id: string, action: string, allowed: boolean, expected?: string): IntegrationsView {
     const row = this.byId(id);
@@ -1093,11 +1020,20 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.places();
   }
 
-  /** What one task's crewmate reaches: every integration, under that task's rules. */
+  /** What one task's crewmate reaches: every integration its project may use, under its rules. */
   forTask(taskId: string): TaskIntegrations {
+    const caller: IntegrationCaller = { kind: "task", taskId };
     return {
-      list: async () => this.roster(),
-      show: async (name) => this.show(name),
+      list: async () => this.roster(caller),
+      show: async (name) => {
+        const row = this.reached(name, caller);
+        if (!("connection" in row)) return row;
+        const shown = this.show(name);
+        if (isIntegrationAnswer(shown)) return shown;
+        // Which other projects use it is the first mate's to know.
+        const { useOn: _useOn, ...rest } = shown;
+        return rest;
+      },
       call: (name, action, input, _signal, reason) =>
         this.call({ kind: "task", taskId }, name, action, input, reason),
       ahead: (rows) => this.ahead(taskId, rows),
@@ -1112,8 +1048,9 @@ Do not repeat this call; read ${name} to check what happened first.`
    * Neither its list nor a show names the account a connection signed in as.
    */
   forReader(taskId: string): TaskIntegrations {
+    const caller: IntegrationCaller = { kind: "task", taskId };
     const reach = (name: string): Row | IntegrationAnswer => {
-      const row = this.find(name);
+      const row = this.reached(name, caller);
       if ("connection" in row && READER_REFUSED_KINDS.has(row.binding.kind))
         return { text: READER_WORDS.forge, refused: "refused" };
       return row;
@@ -1121,7 +1058,9 @@ Do not repeat this call; read ${name} to check what happened first.`
     return {
       list: async () =>
         this.rows()
-          .filter((row) => !READER_REFUSED_KINDS.has(row.binding.kind))
+          .filter(
+            (row) => !READER_REFUSED_KINDS.has(row.binding.kind) && this.useOn.reaches(row, caller),
+          )
           .map((row) => {
             // The signed-in account is the captain's own, which a reader could carry off.
             const { account: _account, ...entry } = this.rosterEntry(row);
@@ -1137,7 +1076,7 @@ Do not repeat this call; read ${name} to check what happened first.`
         if (!("connection" in row)) return row;
         const whole = this.show(name);
         if (isIntegrationAnswer(whole)) return whole;
-        const { account: _account, ...shown } = whole;
+        const { account: _account, useOn: _useOn, ...shown } = whole;
         const rules = new Map(
           row.connection.actions.map((spec) => [spec.name, this.readerRule(row, spec)]),
         );
@@ -1422,6 +1361,9 @@ Do not repeat this call; read ${name} to check what happened first.`
         `${view.name} was removed or replaced since the rule was saved.`,
       );
     if (view.paused) throw new IntegrationRefusal(`${view.name} is paused.`);
+    // A rule's own look is the Scheduler's to hold back, by the rule's project (`IntegrationListen.useOn`).
+    const away = reader.kind === "firstmate" ? undefined : this.useOn.refusal(row, reader);
+    if (away) throw new IntegrationRefusal(away.text);
     const names = (row.connection.events ?? []).map((spec) => spec.name);
     if (!row.binding.look || !names.includes(event))
       throw new IntegrationRefusal(
@@ -1590,7 +1532,8 @@ Do not repeat this call; read ${name} to check what happened first.`
       delete all[id];
       this.options.store.write(all);
     }
-    // A connection added later under the same id is another one.
+    // A connection added later under the same id is another one, on All projects.
+    this.useOn.forget(id);
     const refs = this.options.store.connections();
     if (refs[id]) {
       delete refs[id];
@@ -1625,8 +1568,9 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   private rows(): Row[] {
     const settings = this.options.store.read();
+    const useOn = this.useOn.reader();
     const order = integrationKindSchema.options;
-    const rows = [...this.options.bindings]
+    const rows: Row[] = [...this.options.bindings]
       .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))
       .flatMap((binding) =>
         binding.connections().map((connection) => ({
@@ -1634,6 +1578,7 @@ Do not repeat this call; read ${name} to check what happened first.`
           connection,
           settings: settings[connection.id] ?? {},
           ref: "",
+          ...useOn(binding.kind, connection.id),
         })),
       );
     this.names.repairNames(rows, settings);
@@ -1653,6 +1598,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       account: row.connection.account,
       health: row.connection.health,
       paused: row.settings.paused === true,
+      ...(row.useOn ? { useOn: [...row.useOn] } : {}),
       ...(row.connection.runs !== undefined ? { runs: row.connection.runs } : {}),
       ...(row.connection.canEditRuns ? { runsRevision: commandRevision(row) } : {}),
       ...(row.connection.door ? { door: row.connection.door } : {}),
@@ -1705,9 +1651,15 @@ Do not repeat this call; read ${name} to check what happened first.`
    * The row a caller means (docs/integrations.md, "Names"). A connection's
    * reference reaches only that connection, and one removed or replaced is
    * refused, never looked up again as a name. Anything else is a name or an
-   * id in any case, reaching a row only when exactly one answers to it.
+   * id in any case, reaching a row only when exactly one answers to it, or
+   * for a task when exactly one of those its project may use does. A
+   * refusal names to a task only the rows its project may use.
    */
-  private find(name: string, rows: Row[] = this.rows()): Row | IntegrationAnswer {
+  private find(
+    name: string,
+    rows: Row[] = this.rows(),
+    caller?: IntegrationCaller,
+  ): Row | IntegrationAnswer {
     const wanted = name.trim();
     if (CONNECTION_REF.test(wanted)) {
       const row = rows.find((entry) => entry.ref === wanted);
@@ -1722,12 +1674,23 @@ Do not repeat this call; read ${name} to check what happened first.`
       (row) => row.connection.id === key || this.names.nameKey(this.names.rowName(row)) === key,
     );
     const [only, ...more] = matches;
-    if (!only) return this.unknown(name, rows);
-    if (more.length === 0) return only;
+    const told = (row: Row) => caller?.kind !== "task" || this.useOn.reaches(row, caller);
+    if (more.length === 0 && only) return only;
+    const meant = matches.filter(told);
+    if (meant.length === 0) return this.unknown(name, rows.filter(told));
+    // A task told only one of them means that one.
+    const [reachable, ...others] = meant;
+    if (others.length === 0 && reachable) return reachable;
     return {
-      text: `"${wanted}" could mean ${matches.map((row) => `${this.viewOf(row).name} (connection ${row.ref})`).join(" or ")}. Use one's connection.`,
+      text: `"${wanted}" could mean ${meant.map((row) => `${this.viewOf(row).name} (connection ${row.ref})`).join(" or ")}. Use one's connection.`,
       refused: "invalid",
     };
+  }
+
+  /** The row a caller means, or the Use on refusal where it may not reach it. */
+  private reached(name: string, caller: IntegrationCaller): Row | IntegrationAnswer {
+    const row = this.find(name, undefined, caller);
+    return "connection" in row ? (this.useOn.refusal(row, caller) ?? row) : row;
   }
 
   private byId(id: string, rows: Row[] = this.rows()): Row {

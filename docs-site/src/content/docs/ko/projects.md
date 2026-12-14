@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#the-integrations-a-project-uses":
+    "ae1fef2fcfe5d210"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,12 @@ GitHub에서 **신중하게** 변경은 프로젝트의 검사가 검토 기록�
 **사용 범위**로 범위를 좁힌 계정이 생기면, **설정 → 프로젝트**의 프로젝트 페이지에 **계정** 줄이 표시돼요. 이 컴퓨터와 다른 컴퓨터에서 그 작업이 실행될 수 있는 계정이 나와요.
 바꾸려면 **설정 → 지능**에서 계정의 메뉴를 열고 **사용 범위**를 고르세요. [어떤 계정이 무엇을 할지 고르기](/ko/subscriptions-and-quota/#choose-which-account-does-what)를 참고하세요.
 어떤 계정도 프로젝트를 실행할 수 없으면, 실행할 수 있는 계정이 생길 때까지 작업이 기다려요.
+
+## 프로젝트가 쓰는 연동 {#the-integrations-a-project-uses}
+
+**사용 범위**로 범위를 좁힌 연결이 생기면, **설정 → 프로젝트**의 프로젝트 페이지에 **연동** 줄이 표시돼요. 그 작업이 닿을 수 있는 연결이 나와요.
+바꾸려면 **설정 → 연동**에서 연결의 메뉴를 열고 **사용 범위**를 고르세요. [일부 프로젝트에서만 연결 쓰기](/ko/integrations/#use-a-connection-only-on-some-projects)를 참고하세요.
+닿을 수 있는 연결이 하나도 없으면 줄에 그렇게 나와요.
 
 ## 프로젝트 제거하기 {#remove-a-project}
 

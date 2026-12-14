@@ -3,7 +3,9 @@ source:
   start:
     "2a45f040d3491b41"
   "#where-integrations-live":
-    "9267803a718b9a80"
+    "5a16bc84ebaf9dd5"
+  "#use-a-connection-only-on-some-projects":
+    "a48af57d159354a1"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "aaf85f26d19f3420"
   "#google-gmail-calendar-drive-docs-and-sheets":
@@ -53,6 +55,7 @@ description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让
 行末的菜单包含：
 
 - “**已暂停**”：开关打开时，谁都无法访问它。
+- “**用于**”：设置哪些项目可以使用它；参见[只在部分项目中使用某个连接](#use-a-connection-only-on-some-projects)。
 - “**立即检查**”，用于检查连接是否仍然可用。
 - “**编辑命令**”，仅适用于本地 MCP 服务器。
 - “**退出登录并移除**”，MCP 服务器则为“**移除**”。
@@ -60,6 +63,30 @@ description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让
 列表下方的按钮用于连接新的东西，例如“**GitHub**”“**Google**”或“**MCP 服务器**”。
 你也可以让大副去连接某个东西。
 登录始终由你本人完成，因此大副会给你送来一张卡片，用来打开这个标签页。
+
+## 只在部分项目中使用某个连接 {#use-a-connection-only-on-some-projects}
+
+行菜单中的“**用于**”设置哪些项目可以使用这个连接：默认的“**所有项目**”，或在行下方打开的列表里勾选的“**选定的项目**”。
+受限的行会显示数量，例如“**2 个项目**”；把指针停在上面即可看到是哪些项目。
+之后添加的连接一开始是“**所有项目**”。
+
+项目里的工作只能访问设为“**所有项目**”的连接，以及列出了这个项目的连接。
+未被选中的项目里的船员看不到这个连接，对它的调用会被拒绝。
+不属于任何项目的工作只能访问设为“**所有项目**”的连接，包括大副自己的调用、你的面板，以及没有项目的自动化。
+大副仍然知道受限的连接用在哪里，会把需要它的工作交给其中某个项目里的任务。
+在连接所列项目中的自动化，会把这个连接的事件作为该自动化的一部分交给大副，因为大副会读取每个自动化带来的内容。
+如果自动化的项目不能使用它所监听的连接，它会等待；一旦你更改“**用于**”或这个自动化的项目，它会自动恢复。
+
+“**用于**”只会缩小连接能到达的范围。
+每个操作都保留自己的规则，只有你能更改“**用于**”。
+
+GitHub、GitLab、GitHub Enterprise 和 Bitbucket 的行没有“**用于**”：项目使用它所在之处的登录。
+
+要把个人和工作分开，就把它们各自连接成单独的一行，例如两行 Slack 或两个 MCP 服务器，并为每一行设置各自的“**用于**”。
+这样，个人项目里的工作会访问你的个人 Slack，工作项目里的工作会访问你的工作 Slack。
+不需要切换任何东西。
+
+项目页面会列出它的工作可以访问的连接；参见[项目](/zh-hans/projects/#the-integrations-a-project-uses)。
 
 ## GitHub、GitLab、GitHub Enterprise 和 Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

@@ -5976,6 +5976,8 @@
     <string name="settingsAutomationTurnOnQuestion">تشغيل هذه الأتمتة؟</string>
     <string name="settingsAutomationUpdateForTimes">تعمل هذه الأتمتة عدة مرات في اليوم، وهذا ما لا يستطيع هذا الإصدار من التطبيق عرضه. حدّث التطبيق لتغييرها.</string>
     <string name="settingsAutomationUpdateHomeForTimes">حدّث Infinitary على الحاسوب الذي يقيم عليه نائب القبطان قبل أن تعطي أتمتةً عدة أوقات في اليوم.</string>
+    <string name="settingsAutomationUseOnWhen">في الانتظار: %1$s لا يُستخدم في مشروع هذه الأتمتة</string>
+    <string name="settingsAutomationUseOnWhenNoProject">في الانتظار: ليس لهذه الأتمتة مشروع، فهي تنتظر حتى يُستخدم %1$s في «كل المشاريع»</string>
     <string name="settingsAutomationVersion">النسخة %1$s</string>
     <string name="settingsAutomationWed">أربعاء</string>
     <string name="settingsAutomationWednesday">الأربعاء</string>
@@ -6907,6 +6909,7 @@
     <string name="settingsIntegrationsThroughCli">عبر GitHub CLI</string>
     <string name="settingsIntegrationsTitle">التكاملات</string>
     <string name="settingsIntegrationsUnreachable">تعذّر الوصول إليه</string>
+    <string name="settingsIntegrationsUseOnUnread">تعذّرت قراءة «الاستخدام في» المحفوظ لهذا الاتصال، فلا يستخدمه أي مشروع حتى تحفظ «الاستخدام في» مجددًا.</string>
     <string name="settingsKeepHomeFailed">تعذّر على نائب القبطان الإبقاء على أحدهما. حاول مرة أخرى.</string>
     <string name="settingsKeepHomeHere">الإبقاء على هذا</string>
     <string name="settingsKeepHomeLabel">نائبا قبطان</string>
@@ -7404,6 +7407,10 @@
     <string name="settingsProjectsFolderSave">حفظ</string>
     <string name="settingsProjectsFolderUseDefault">استخدام الافتراضي</string>
     <string name="settingsProjectsGroupNameDescription">يحتفظ مشروعك برمزه %1$s وسجله. ويحتفظ كل مستودع باسمه.</string>
+    <string name="settingsProjectsIntegrations">التكاملات</string>
+    <string name="settingsProjectsIntegrationsDescription">الاتصالات التي يمكن أن يصل إليها عمل هذا المشروع. غيّر «الاستخدام في» لاتصال من الإعدادات ← التكاملات.</string>
+    <string name="settingsProjectsIntegrationsLine">التكاملات: %1$s</string>
+    <string name="settingsProjectsIntegrationsNone">لا شيء. اضبط «الاستخدام في» لاتصال من الإعدادات ← التكاملات.</string>
     <string name="settingsProjectsIntro">أضف مشروعًا هنا أو اطلب ذلك من نائب القبطان، وافتح مشروعًا لتغيير طريقة عمله. لا يذكر الصف إلا ما يختلف عن المشروع الجديد، الذي يُقدَّم كطلبات سحب حيث يُستضاف، وينتظر كلمتك قبل الدمج، ويأخذ العناية الافتراضية، ويعمل على حاسوب يُختار تلقائيًا.</string>
     <string name="settingsProjectsLabel">المشاريع</string>
     <string name="settingsProjectsMoveChoose">اختر مشروعًا</string>

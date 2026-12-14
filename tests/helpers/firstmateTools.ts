@@ -97,6 +97,7 @@ export async function firstmateSeat(crew = toolsCrew()): Promise<{
       projects: { get: (id) => repos.get(id), list: () => repos.list() },
     }),
     integrations: new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [],
       store: new IntegrationSettingsStore(paths.integrationsDir),
     }),

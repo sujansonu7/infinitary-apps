@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { useOnSchema } from "./accountUseOn";
 import type { ActionLine } from "./actions";
 import { isServerIntegration, SERVER_INTEGRATION_KINDS } from "./forgeKinds";
 import { commitIdentitySchema, FORGE_HOST_NAME, type ForgesView } from "./forges";
@@ -315,6 +316,28 @@ export const integrationLines = {
       })),
     }),
     done: (v) => `Changed approval for ${v.id}'s ${v.action}`,
+  },
+  // Use on (docs/integrations.md, "Use on"): the captain's own, as an
+  // action's allowance is, since it decides what an agent can reach and the
+  // first mate's own calls reach only a connection on All projects.
+  "integration-use-on": {
+    area: "integrations",
+    tier: "yours",
+    change: "inf:integrations:use-on",
+    current: "inf:integrations:list",
+    value: z.strictObject({ id: integrationIdSchema, projects: useOnSchema.nullable() }),
+    // i18n-exempt: instructions served to the first mate.
+    line: "Only the captain changes which projects a connection is used on, with Use on in Settings → Integrations.",
+    toRequest: (v) => [v.id, v.projects],
+    readValue: (c) => ({
+      integrations: (c as IntegrationsView).integrations.map((row) => ({
+        id: row.id,
+        name: row.name,
+        useOn: row.useOn ?? null,
+      })),
+    }),
+    // i18n-exempt: the action trail's outcome line, English as the first mate reads it.
+    done: (v) => `Changed where ${v.id} is used`,
   },
   "forge-commit-identity": {
     area: "projects",

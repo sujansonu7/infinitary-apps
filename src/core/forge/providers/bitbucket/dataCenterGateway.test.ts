@@ -296,6 +296,7 @@ describe("the gateway on a Bitbucket Data Center repository, through crewmate to
   it("reaches the server through its integration row, and keeps a change for one click", async () => {
     const { service, tasks, seen } = await fixture();
     const integrations = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [
         forgeHostIntegration("bitbucket", {
           signIns: {

@@ -5208,6 +5208,8 @@
     <string name="settingsAutomationTurnOnQuestion">Turn on this automation?</string>
     <string name="settingsAutomationUpdateForTimes">This automation runs at several times a day, which this version of the app cannot show. Update the app to change it.</string>
     <string name="settingsAutomationUpdateHomeForTimes">Update Infinitary on the computer where your first mate lives before giving an automation several times a day.</string>
+    <string name="settingsAutomationUseOnWhen">Waiting: %1$s is not used on this automation\'s project</string>
+    <string name="settingsAutomationUseOnWhenNoProject">Waiting: this automation has no project, so it waits until %1$s is used on All projects</string>
     <string name="settingsAutomationVersion">version %1$s</string>
     <string name="settingsAutomationWed">Wed</string>
     <string name="settingsAutomationWednesday">Wednesday</string>
@@ -6075,6 +6077,7 @@
     <string name="settingsIntegrationsThroughCli">through GitHub CLI</string>
     <string name="settingsIntegrationsTitle">Integrations</string>
     <string name="settingsIntegrationsUnreachable">could not reach it</string>
+    <string name="settingsIntegrationsUseOnUnread">Its saved Use on could not be read, so no project uses it until you save its Use on again.</string>
     <string name="settingsKeepHomeFailed">Your first mate could not keep one. Try again.</string>
     <string name="settingsKeepHomeHere">Keep this one</string>
     <string name="settingsKeepHomeLabel">Two first mates</string>
@@ -6540,6 +6543,10 @@
     <string name="settingsProjectsFolderSave">Save</string>
     <string name="settingsProjectsFolderUseDefault">Use default</string>
     <string name="settingsProjectsGroupNameDescription">Your project keeps its key %1$s and its history. Each repository keeps its own name.</string>
+    <string name="settingsProjectsIntegrations">Integrations</string>
+    <string name="settingsProjectsIntegrationsDescription">The connections this project\'s work may reach. Change a connection\'s Use on in Settings → Integrations.</string>
+    <string name="settingsProjectsIntegrationsLine">Integrations: %1$s</string>
+    <string name="settingsProjectsIntegrationsNone">None. Set a connection\'s Use on in Settings → Integrations.</string>
     <string name="settingsProjectsIntro">Add a project here or ask your first mate, and open one to change how it works. A row says only what is set differently from a new project, which is offered as pull requests where it lives, waits for your word before merging, takes Default rigor and runs on a computer chosen automatically.</string>
     <string name="settingsProjectsLabel">Projects</string>
     <string name="settingsProjectsMoveChoose">Choose a project</string>

@@ -5016,6 +5016,8 @@
     <string name="settingsAutomationTurnOnQuestion">Bật tự động hóa này?</string>
     <string name="settingsAutomationUpdateForTimes">Tự động hóa này chạy nhiều lần trong ngày, điều mà phiên bản ứng dụng này chưa hiển thị được. Hãy cập nhật ứng dụng để thay đổi.</string>
     <string name="settingsAutomationUpdateHomeForTimes">Hãy cập nhật Infinitary trên máy tính nơi thuyền phó của bạn đang chạy trước khi đặt nhiều giờ chạy trong ngày cho một tự động hóa.</string>
+    <string name="settingsAutomationUseOnWhen">Đang chờ: %1$s không được dùng cho dự án của tự động hóa này</string>
+    <string name="settingsAutomationUseOnWhenNoProject">Đang chờ: tự động hóa này không có dự án, nên sẽ chờ đến khi %1$s được dùng cho Tất cả dự án</string>
     <string name="settingsAutomationVersion">phiên bản %1$s</string>
     <string name="settingsAutomationWed">Th 4</string>
     <string name="settingsAutomationWednesday">Thứ Tư</string>
@@ -5867,6 +5869,7 @@
     <string name="settingsIntegrationsThroughCli">qua GitHub CLI</string>
     <string name="settingsIntegrationsTitle">Tích hợp</string>
     <string name="settingsIntegrationsUnreachable">không thể liên lạc</string>
+    <string name="settingsIntegrationsUseOnUnread">Không đọc được mục Dùng cho đã lưu của kết nối này, nên không dự án nào dùng nó cho đến khi bạn lưu lại mục Dùng cho.</string>
     <string name="settingsKeepHomeFailed">Thuyền phó không thể giữ lại một bản. Hãy thử lại.</string>
     <string name="settingsKeepHomeHere">Giữ bản này</string>
     <string name="settingsKeepHomeLabel">Hai thuyền phó</string>
@@ -6324,6 +6327,10 @@
     <string name="settingsProjectsFolderSave">Lưu</string>
     <string name="settingsProjectsFolderUseDefault">Dùng mặc định</string>
     <string name="settingsProjectsGroupNameDescription">Dự án của bạn vẫn giữ mã %1$s và lịch sử của nó. Mỗi kho lưu trữ giữ nguyên tên riêng.</string>
+    <string name="settingsProjectsIntegrations">Tích hợp</string>
+    <string name="settingsProjectsIntegrationsDescription">Các kết nối mà công việc của dự án này có thể truy cập. Đổi mục Dùng cho của từng kết nối trong Cài đặt → Tích hợp.</string>
+    <string name="settingsProjectsIntegrationsLine">Tích hợp: %1$s</string>
+    <string name="settingsProjectsIntegrationsNone">Không có. Đặt mục Dùng cho của một kết nối trong Cài đặt → Tích hợp.</string>
     <string name="settingsProjectsIntro">Thêm dự án tại đây hoặc nhờ thuyền phó, và mở một dự án để chỉnh cách vận hành. Mỗi dòng chỉ nêu những điểm khác với dự án mới: mặc định dự án mới được đề xuất dưới dạng pull request tại nơi lưu trữ, chờ bạn đồng ý trước khi gộp, dùng Độ kỹ lưỡng Mặc định và chạy trên máy tính được chọn tự động.</string>
     <string name="settingsProjectsLabel">Dự án</string>
     <string name="settingsProjectsMoveChoose">Chọn một dự án</string>

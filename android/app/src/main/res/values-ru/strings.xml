@@ -5592,6 +5592,8 @@
     <string name="settingsAutomationTurnOnQuestion">Включить эту автоматизацию?</string>
     <string name="settingsAutomationUpdateForTimes">Эта автоматизация запускается несколько раз в день, а эта версия приложения не умеет это показывать. Обновите приложение, чтобы её изменить.</string>
     <string name="settingsAutomationUpdateHomeForTimes">Прежде чем задавать автоматизации несколько запусков в день, обновите Infinitary на компьютере, где живёт ваш старпом.</string>
+    <string name="settingsAutomationUseOnWhen">Ждёт: %1$s не используется в проекте этой автоматизации</string>
+    <string name="settingsAutomationUseOnWhenNoProject">Ждёт: у этой автоматизации нет проекта, поэтому она ждёт, пока для %1$s не выберут «Все проекты»</string>
     <string name="settingsAutomationVersion">версия %1$s</string>
     <string name="settingsAutomationWed">Ср</string>
     <string name="settingsAutomationWednesday">Среда</string>
@@ -6491,6 +6493,7 @@
     <string name="settingsIntegrationsThroughCli">через GitHub CLI</string>
     <string name="settingsIntegrationsTitle">Интеграции</string>
     <string name="settingsIntegrationsUnreachable">не удалось связаться</string>
+    <string name="settingsIntegrationsUseOnUnread">Не удалось прочитать сохранённое «Использовать в» этого подключения, поэтому ни один проект не использует его, пока вы снова не сохраните «Использовать в».</string>
     <string name="settingsKeepHomeFailed">Ваш старпом не смог выполнить выбор. Попробуйте снова.</string>
     <string name="settingsKeepHomeHere">Оставить этот</string>
     <string name="settingsKeepHomeLabel">Два старпома</string>
@@ -6972,6 +6975,10 @@
     <string name="settingsProjectsFolderSave">Сохранить</string>
     <string name="settingsProjectsFolderUseDefault">Использовать по умолчанию</string>
     <string name="settingsProjectsGroupNameDescription">Ваш проект сохраняет префикс задач %1$s и свою историю. Каждый репозиторий сохраняет своё имя.</string>
+    <string name="settingsProjectsIntegrations">Интеграции</string>
+    <string name="settingsProjectsIntegrationsDescription">Подключения, к которым может обращаться работа этого проекта. Изменить «Использовать в» для подключения можно в разделе «Настройки → Интеграции».</string>
+    <string name="settingsProjectsIntegrationsLine">Интеграции: %1$s</string>
+    <string name="settingsProjectsIntegrationsNone">Нет. Задайте «Использовать в» для подключения в разделе «Настройки → Интеграции».</string>
     <string name="settingsProjectsIntro">Добавьте проект здесь или попросите об этом старпома. Откройте проект, чтобы изменить, как он работает. В строке проекта указано только то, что настроено иначе, чем у нового: изменения нового проекта предлагаются пул-реквестами там, где он размещён, ждут вашего слова перед слиянием, проверяются с тщательностью «Стандартно», а сам проект работает на автоматически выбранном компьютере.</string>
     <string name="settingsProjectsLabel">Проекты</string>
     <string name="settingsProjectsMoveChoose">Выберите проект</string>

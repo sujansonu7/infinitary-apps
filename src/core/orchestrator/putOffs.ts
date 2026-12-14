@@ -119,10 +119,11 @@ export class PutOffs {
   keep(card: Card, action: string, until: PutOffUntil): void {
     const now = this.host.now();
     const spec = putOffRule(until, now);
-    const rule = spec && this.rules ? this.rules.create(spec, ruleWords(card), card.id) : undefined;
     // The task it belongs to, read now while the click's row is still open:
     // its own task, else the decision or host-card row the click left open.
-    const task = card.taskId ?? this.host.tasks.capture.openCardTaskFor(card.id)?.id;
+    // Its rule's first look reads it too (`taskOf`), before the put-off is kept.
+    const task = this.cardTask(card);
+    const rule = spec && this.rules ? this.rules.create(spec, ruleWords(card), card.id) : undefined;
     const putOff: KeptPutOff = {
       action,
       until,
@@ -143,6 +144,22 @@ export class PutOffs {
 
   kept(cardId: string): KeptPutOff | undefined {
     return this.host.cardStore.putOffOf(cardId);
+  }
+
+  /**
+   * The task a put-off card belongs to, whose project its rule is about
+   * (docs/integrations.md, "Use on"): the one its put-off kept, else as
+   * `keep` reads it while the click's row is still open.
+   */
+  taskOf(cardId: string): string | undefined {
+    const kept = this.kept(cardId)?.task;
+    if (kept) return kept;
+    const card = this.host.cardStore.get(cardId);
+    return card ? this.cardTask(card) : undefined;
+  }
+
+  private cardTask(card: Card): string | undefined {
+    return card.taskId ?? this.host.tasks.capture.openCardTaskFor(card.id)?.id;
   }
 
   /** The cards put off on a task, as its witness and its record read them. */
@@ -288,6 +305,22 @@ export class PutOffs {
     this.host.cardStore.keepPutOff(card.id, undefined);
     if (putOff.rule) this.rules?.cancel(putOff.rule);
   }
+}
+
+/**
+ * The project a rule tied to a task or a card is about, as Use on reads it
+ * (`SchedulerOptions.linkedProject`): a hold's or a start's rule its task's,
+ * a put-off's the project of the task its card belongs to, and null for a
+ * card that belongs to no task.
+ */
+export function linkedRuleProject(
+  tasks: Pick<TaskService, "get">,
+  putOffs: Pick<PutOffs, "taskOf">,
+): (rule: Pick<ScheduleRecord, "task" | "card">) => string | null {
+  return (rule) => {
+    const taskId = rule.task ?? (rule.card ? putOffs.taskOf(rule.card) : undefined);
+    return taskId ? (tasks.get(taskId)?.projectId ?? null) : null;
+  };
 }
 
 /**

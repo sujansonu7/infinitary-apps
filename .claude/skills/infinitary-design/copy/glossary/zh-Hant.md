@@ -60,6 +60,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | computer | 電腦 | Every computer, Mac, Linux or Windows alike. |
 | concept | 概念 | A Knowledge entry, as on cards. |
 | configuration profile (Mac) | 設定描述檔 | Apple's own Taiwan name, as Settings → General names a policy's place. |
+| connection (an integration's row) | 連線 | One row in Settings → Integrations; its Use on is 用於, as an account's. |
 | connection (between concepts) | 關聯 | A graph link, counter 條. |
 | connection file | 連線檔案 | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | 對話 | Also used for a crewmate's session; 工作階段 is avoided. |

@@ -259,6 +259,7 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     const firstmateAsks: IntegrationAsk[] = [];
     const host = "github.example.com";
     const integrations = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [
         forgeHostIntegration("github-enterprise", {
           signIns: {
@@ -403,6 +404,7 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     const { service, seen, tasks } = await fixture();
     const firstmateAsks: IntegrationAsk[] = [];
     const integrations = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [
         githubIntegration({
           signIns: {
@@ -1081,6 +1083,7 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
   it("reads as a panel past a task's whole budget, through the integration", async () => {
     const { service, seen } = await fixture();
     const integrations = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [
         githubIntegration({
           signIns: {

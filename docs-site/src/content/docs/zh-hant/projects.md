@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#the-integrations-a-project-uses":
+    "ae1fef2fcfe5d210"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,12 @@ pull request 的描述包含變更說明，沒有隱藏的行。
 一旦有帳號用 **用於** 設了限制，**設定 → 專案** 中的專案頁面會顯示一行 **帳號**：列出它的工作可以執行的帳號，包括這台電腦和你的其他電腦上的。
 要變更，請在 **設定 → 智慧等級** 中開啟該帳號的選單並選擇 **用於**；參見[選擇每個帳號做什麼](/zh-hant/subscriptions-and-quota/#choose-which-account-does-what)。
 如果沒有帳號可以執行該專案，它的工作會等到有帳號可以為止。
+
+## 專案使用的整合 {#the-integrations-a-project-uses}
+
+一旦有連線用 **用於** 設了限制，**設定 → 專案** 中的專案頁面會顯示一行 **整合**：列出它的工作可以使用的連線。
+要變更，請在 **設定 → 整合** 中開啟該連線的選單並選擇 **用於**；參見[只在部分專案中使用某個連線](/zh-hant/integrations/#use-a-connection-only-on-some-projects)。
+如果它的工作一個連線都不能使用，這一行會說明。
 
 ## 移除專案 {#remove-a-project}
 

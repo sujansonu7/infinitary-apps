@@ -4438,6 +4438,8 @@
 "settingsAutomationTurnOnQuestion" = "Включить эту автоматизацию?";
 "settingsAutomationUpdateForTimes" = "Эта автоматизация запускается несколько раз в день, а эта версия приложения не умеет это показывать. Обновите приложение, чтобы её изменить.";
 "settingsAutomationUpdateHomeForTimes" = "Прежде чем задавать автоматизации несколько запусков в день, обновите Infinitary на компьютере, где живёт ваш старпом.";
+"settingsAutomationUseOnWhen" = "Ждёт: %1$@ не используется в проекте этой автоматизации";
+"settingsAutomationUseOnWhenNoProject" = "Ждёт: у этой автоматизации нет проекта, поэтому она ждёт, пока для %1$@ не выберут «Все проекты»";
 "settingsAutomationVersion" = "версия %1$@";
 "settingsAutomationWed" = "Ср";
 "settingsAutomationWednesday" = "Среда";
@@ -5241,6 +5243,7 @@
 "settingsIntegrationsThroughCli" = "через GitHub CLI";
 "settingsIntegrationsTitle" = "Интеграции";
 "settingsIntegrationsUnreachable" = "не удалось связаться";
+"settingsIntegrationsUseOnUnread" = "Не удалось прочитать сохранённое «Использовать в» этого подключения, поэтому ни один проект не использует его, пока вы снова не сохраните «Использовать в».";
 "settingsKeepHomeFailed" = "Ваш старпом не смог выполнить выбор. Попробуйте снова.";
 "settingsKeepHomeHere" = "Оставить этот";
 "settingsKeepHomeLabel" = "Два старпома";
@@ -5674,6 +5677,10 @@
 "settingsProjectsFolderSave" = "Сохранить";
 "settingsProjectsFolderUseDefault" = "Использовать по умолчанию";
 "settingsProjectsGroupNameDescription" = "Ваш проект сохраняет префикс задач %1$@ и свою историю. Каждый репозиторий сохраняет своё имя.";
+"settingsProjectsIntegrations" = "Интеграции";
+"settingsProjectsIntegrationsDescription" = "Подключения, к которым может обращаться работа этого проекта. Изменить «Использовать в» для подключения можно в разделе «Настройки → Интеграции».";
+"settingsProjectsIntegrationsLine" = "Интеграции: %1$@";
+"settingsProjectsIntegrationsNone" = "Нет. Задайте «Использовать в» для подключения в разделе «Настройки → Интеграции».";
 "settingsProjectsIntro" = "Добавьте проект здесь или попросите об этом старпома. Откройте проект, чтобы изменить, как он работает. В строке проекта указано только то, что настроено иначе, чем у нового: изменения нового проекта предлагаются пул-реквестами там, где он размещён, ждут вашего слова перед слиянием, проверяются с тщательностью «Стандартно», а сам проект работает на автоматически выбранном компьютере.";
 "settingsProjectsLabel" = "Проекты";
 "settingsProjectsMoveChoose" = "Выберите проект";

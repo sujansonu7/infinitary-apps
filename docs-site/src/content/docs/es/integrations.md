@@ -3,7 +3,9 @@ source:
   start:
     "2a45f040d3491b41"
   "#where-integrations-live":
-    "9267803a718b9a80"
+    "5a16bc84ebaf9dd5"
+  "#use-a-connection-only-on-some-projects":
+    "a48af57d159354a1"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "aaf85f26d19f3420"
   "#google-gmail-calendar-drive-docs-and-sheets":
@@ -53,6 +55,7 @@ Abre una fila para ver sus acciones, y lo que puede avisar a tus automatizacione
 El menú al final de una fila tiene:
 
 - **En pausa**: mientras su interruptor está activado, nadie la alcanza.
+- **Usar en**, que fija qué proyectos pueden usarla; consulta [Usar una conexión solo en algunos proyectos](#use-a-connection-only-on-some-projects).
 - **Comprobar ahora**, que comprueba que la conexión sigue funcionando.
 - **Editar comando**, disponible para un servidor MCP local.
 - **Cerrar sesión y quitar**, o **Quitar** para un servidor MCP.
@@ -60,6 +63,30 @@ El menú al final de una fila tiene:
 Los botones debajo de la lista conectan algo nuevo, como **GitHub**, **Google** o **Servidor MCP**.
 También puedes pedirle a tu primer oficial que conecte algo.
 Un inicio de sesión siempre te corresponde a ti, así que tu primer oficial te trae una tarjeta que abre esta pestaña.
+
+## Usar una conexión solo en algunos proyectos {#use-a-connection-only-on-some-projects}
+
+**Usar en**, en el menú de una fila, fija qué proyectos pueden usar esa conexión: **Todos los proyectos**, la opción predeterminada, o **Proyectos elegidos**, que marcas en una lista que se abre bajo la fila.
+Una fila limitada muestra cuántos son, por ejemplo **2 proyectos**; apunta a ella para ver cuáles.
+Una conexión que añadas más tarde empieza en **Todos los proyectos**.
+
+El trabajo de un proyecto solo alcanza las conexiones en **Todos los proyectos** y las que lo incluyen.
+Un tripulante de un proyecto que queda fuera no ve la conexión, y una llamada a ella se rechaza.
+El trabajo que no pertenece a ningún proyecto solo alcanza las conexiones en **Todos los proyectos**: las llamadas propias de tu primer oficial, tus paneles y una automatización sin proyecto.
+Tu primer oficial sigue sabiendo dónde se usa una conexión limitada, y envía el trabajo que la necesita a una tarea de uno de esos proyectos.
+Una automatización de un proyecto que la conexión incluye lleva sus eventos a tu primer oficial como parte de esa automatización, porque tu primer oficial lee lo que trae cada automatización.
+Una automatización cuyo proyecto no puede usar la conexión que escucha espera, y vuelve a empezar sola en cuanto cambias **Usar en** o el proyecto de la automatización.
+
+**Usar en** solo limita hasta dónde llega una conexión.
+Cada acción conserva su propia regla, y solo tú puedes cambiar **Usar en**.
+
+Las filas de GitHub, GitLab, GitHub Enterprise y Bitbucket no tienen **Usar en**: un proyecto usa el inicio de sesión del lugar donde vive.
+
+Para separar lo personal del trabajo, conecta cada uno como una fila propia, por ejemplo dos filas de Slack o dos servidores MCP, y dale a cada una su propio **Usar en**.
+Así, el trabajo de tus proyectos personales alcanza tu Slack personal, y el de tus proyectos de trabajo, tu Slack del trabajo.
+No tienes que cambiar nada a mano.
+
+La página de un proyecto lista las conexiones que su trabajo puede alcanzar; consulta [Proyectos](/es/projects/#the-integrations-a-project-uses).
 
 ## GitHub, GitLab, GitHub Enterprise y Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

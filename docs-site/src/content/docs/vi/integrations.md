@@ -3,7 +3,9 @@ source:
   start:
     "2a45f040d3491b41"
   "#where-integrations-live":
-    "9267803a718b9a80"
+    "5a16bc84ebaf9dd5"
+  "#use-a-connection-only-on-some-projects":
+    "a48af57d159354a1"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "aaf85f26d19f3420"
   "#google-gmail-calendar-drive-docs-and-sheets":
@@ -53,6 +55,7 @@ Mở một hàng để xem các thao tác của nó và những gì nó có th�
 Menu ở cuối mỗi hàng có:
 
 - **Đang tạm dừng**: khi công tắc này bật, không ai truy cập được kết nối.
+- **Dùng cho**, để đặt những dự án nào được dùng kết nối; xem [Chỉ dùng một kết nối cho một số dự án](#use-a-connection-only-on-some-projects).
 - **Kiểm tra ngay**, để kiểm tra kết nối vẫn hoạt động.
 - **Sửa lệnh**, có cho máy chủ MCP cục bộ.
 - **Đăng xuất và gỡ bỏ**, hoặc **Gỡ bỏ** với máy chủ MCP.
@@ -60,6 +63,30 @@ Menu ở cuối mỗi hàng có:
 Các nút bên dưới danh sách kết nối thứ gì đó mới, chẳng hạn **GitHub**, **Google** hoặc **Máy chủ MCP**.
 Bạn cũng có thể nhờ thuyền phó kết nối một thứ gì đó.
 Việc đăng nhập luôn do bạn thực hiện, nên thuyền phó sẽ mang đến cho bạn một thẻ mở thẻ mục này.
+
+## Chỉ dùng một kết nối cho một số dự án {#use-a-connection-only-on-some-projects}
+
+**Dùng cho**, trong menu của một hàng, đặt những dự án nào được dùng kết nối đó: **Tất cả dự án**, mặc định, hoặc **Dự án đã chọn**, được đánh dấu trong một danh sách mở ra dưới hàng.
+Một hàng bị giới hạn cho biết số dự án, chẳng hạn **2 dự án**; trỏ vào đó để xem là những dự án nào.
+Một kết nối bạn thêm sau này bắt đầu ở **Tất cả dự án**.
+
+Công việc trong một dự án chỉ truy cập được các kết nối ở **Tất cả dự án** và những kết nối có chọn dự án đó.
+Một thủy thủ trong dự án không được chọn sẽ không thấy kết nối, và lệnh gọi đến nó bị từ chối.
+Công việc không thuộc dự án nào chỉ truy cập được các kết nối ở **Tất cả dự án**: các lệnh gọi của chính thuyền phó, các bảng của bạn, và một tự động hóa không có dự án.
+Thuyền phó vẫn biết một kết nối bị giới hạn được dùng ở đâu, và giao công việc cần nó cho một tác vụ trong một trong các dự án đó.
+Một tự động hóa trong dự án mà kết nối có chọn sẽ đưa các sự kiện của kết nối đó đến thuyền phó như một phần của tự động hóa ấy, vì thuyền phó đọc những gì mỗi tự động hóa mang đến.
+Một tự động hóa có dự án không được dùng kết nối mà nó lắng nghe sẽ chờ, và tự chạy lại ngay khi bạn đổi **Dùng cho** hoặc dự án của tự động hóa.
+
+**Dùng cho** chỉ thu hẹp phạm vi mà một kết nối truy cập được.
+Mỗi thao tác vẫn giữ quy tắc riêng của nó, và chỉ bạn mới đổi được **Dùng cho**.
+
+Các hàng GitHub, GitLab, GitHub Enterprise và Bitbucket không có **Dùng cho**: một dự án dùng đăng nhập của nơi dự án được lưu.
+
+Để tách việc cá nhân với việc công ty, hãy kết nối mỗi bên thành một hàng riêng, chẳng hạn hai hàng Slack hoặc hai máy chủ MCP, và đặt **Dùng cho** riêng cho từng hàng.
+Khi đó công việc trong các dự án cá nhân truy cập Slack cá nhân của bạn, còn công việc trong các dự án công ty truy cập Slack công ty.
+Không cần chuyển đổi gì cả.
+
+Trang của một dự án liệt kê các kết nối mà công việc của dự án được truy cập; xem [Dự án](/vi/projects/#the-integrations-a-project-uses).
 
 ## GitHub, GitLab, GitHub Enterprise và Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

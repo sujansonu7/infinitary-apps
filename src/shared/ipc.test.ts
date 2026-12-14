@@ -694,6 +694,7 @@ describe("ipc contract", () => {
       "inf:integrations:sign-in-cancel",
       "inf:integrations:sign-in-page",
       "inf:integrations:sign-in-return",
+      "inf:integrations:use-on",
       "inf:knowledge:collections",
       "inf:knowledge:concepts",
       "inf:knowledge:direction",

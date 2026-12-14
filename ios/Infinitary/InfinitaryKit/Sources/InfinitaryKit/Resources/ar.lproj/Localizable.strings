@@ -4438,6 +4438,8 @@
 "settingsAutomationTurnOnQuestion" = "تشغيل هذه الأتمتة؟";
 "settingsAutomationUpdateForTimes" = "تعمل هذه الأتمتة عدة مرات في اليوم، وهذا ما لا يستطيع هذا الإصدار من التطبيق عرضه. حدّث التطبيق لتغييرها.";
 "settingsAutomationUpdateHomeForTimes" = "حدّث Infinitary على الحاسوب الذي يقيم عليه نائب القبطان قبل أن تعطي أتمتةً عدة أوقات في اليوم.";
+"settingsAutomationUseOnWhen" = "في الانتظار: %1$@ لا يُستخدم في مشروع هذه الأتمتة";
+"settingsAutomationUseOnWhenNoProject" = "في الانتظار: ليس لهذه الأتمتة مشروع، فهي تنتظر حتى يُستخدم %1$@ في «كل المشاريع»";
 "settingsAutomationVersion" = "النسخة %1$@";
 "settingsAutomationWed" = "أربعاء";
 "settingsAutomationWednesday" = "الأربعاء";
@@ -5241,6 +5243,7 @@
 "settingsIntegrationsThroughCli" = "عبر GitHub CLI";
 "settingsIntegrationsTitle" = "التكاملات";
 "settingsIntegrationsUnreachable" = "تعذّر الوصول إليه";
+"settingsIntegrationsUseOnUnread" = "تعذّرت قراءة «الاستخدام في» المحفوظ لهذا الاتصال، فلا يستخدمه أي مشروع حتى تحفظ «الاستخدام في» مجددًا.";
 "settingsKeepHomeFailed" = "تعذّر على نائب القبطان الإبقاء على أحدهما. حاول مرة أخرى.";
 "settingsKeepHomeHere" = "الإبقاء على هذا";
 "settingsKeepHomeLabel" = "نائبا قبطان";
@@ -5674,6 +5677,10 @@
 "settingsProjectsFolderSave" = "حفظ";
 "settingsProjectsFolderUseDefault" = "استخدام الافتراضي";
 "settingsProjectsGroupNameDescription" = "يحتفظ مشروعك برمزه %1$@ وسجله. ويحتفظ كل مستودع باسمه.";
+"settingsProjectsIntegrations" = "التكاملات";
+"settingsProjectsIntegrationsDescription" = "الاتصالات التي يمكن أن يصل إليها عمل هذا المشروع. غيّر «الاستخدام في» لاتصال من الإعدادات ← التكاملات.";
+"settingsProjectsIntegrationsLine" = "التكاملات: %1$@";
+"settingsProjectsIntegrationsNone" = "لا شيء. اضبط «الاستخدام في» لاتصال من الإعدادات ← التكاملات.";
 "settingsProjectsIntro" = "أضف مشروعًا هنا أو اطلب ذلك من نائب القبطان، وافتح مشروعًا لتغيير طريقة عمله. لا يذكر الصف إلا ما يختلف عن المشروع الجديد، الذي يُقدَّم كطلبات سحب حيث يُستضاف، وينتظر كلمتك قبل الدمج، ويأخذ العناية الافتراضية، ويعمل على حاسوب يُختار تلقائيًا.";
 "settingsProjectsLabel" = "المشاريع";
 "settingsProjectsMoveChoose" = "اختر مشروعًا";

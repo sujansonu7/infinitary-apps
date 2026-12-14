@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#the-integrations-a-project-uses":
+    "ae1fef2fcfe5d210"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,12 @@ Um repositório pode definir seu próprio **Escopo**, **Cuidado**, **Exigir veri
 Assim que uma conta é limitada com **Usar em**, a página de um projeto em **Ajustes → Projetos** mostra uma linha **Contas**: as contas em que o trabalho dele pode rodar, neste computador e nos seus outros computadores.
 Para mudar, abra o menu da conta em **Ajustes → Inteligência** e escolha **Usar em**; veja [Escolher o que cada conta faz](/pt-br/subscriptions-and-quota/#choose-which-account-does-what).
 Se nenhuma conta puder rodar o projeto, o trabalho dele espera até que alguma possa.
+
+## As integrações de um projeto {#the-integrations-a-project-uses}
+
+Assim que uma conexão é limitada com **Usar em**, a página de um projeto em **Ajustes → Projetos** mostra uma linha **Integrações**: as conexões que o trabalho dele pode alcançar.
+Para mudar, abra o menu da conexão em **Ajustes → Integrações** e escolha **Usar em**; veja [Usar uma conexão só em alguns projetos](/pt-br/integrations/#use-a-connection-only-on-some-projects).
+Se o trabalho dele não puder alcançar nenhuma, a linha diz isso.
 
 ## Remover um projeto {#remove-a-project}
 

@@ -3,7 +3,9 @@ source:
   start:
     "2a45f040d3491b41"
   "#where-integrations-live":
-    "9267803a718b9a80"
+    "5a16bc84ebaf9dd5"
+  "#use-a-connection-only-on-some-projects":
+    "a48af57d159354a1"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "aaf85f26d19f3420"
   "#google-gmail-calendar-drive-docs-and-sheets":
@@ -53,6 +55,7 @@ Sie zeigt den Namen der Verbindung, als wer sie angemeldet ist oder was sie ausf
 Das Menü am Ende einer Zeile enthält:
 
 - **Pausiert**: Solange der Schalter an ist, erreicht sie niemand.
+- **Verwenden für**: Legt fest, welche Projekte sie nutzen dürfen; siehe [Eine Verbindung nur in manchen Projekten nutzen](#use-a-connection-only-on-some-projects).
 - **Jetzt prüfen**: Es prüft, ob die Verbindung noch funktioniert.
 - **Befehl bearbeiten**, verfügbar für einen lokalen MCP-Server.
 - **Abmelden und entfernen**, bei einem MCP-Server **Entfernen**.
@@ -60,6 +63,30 @@ Das Menü am Ende einer Zeile enthält:
 Die Schaltflächen unter der Liste verbinden etwas Neues, zum Beispiel **GitHub**, **Google** oder **MCP-Server**.
 Du kannst auch deinen ersten Offizier bitten, etwas zu verbinden.
 Eine Anmeldung machst immer du selbst, deshalb bringt dir dein erster Offizier eine Karte, die diesen Tab öffnet.
+
+## Eine Verbindung nur in manchen Projekten nutzen {#use-a-connection-only-on-some-projects}
+
+**Verwenden für** im Menü einer Zeile legt fest, welche Projekte diese Verbindung nutzen dürfen: **Alle Projekte**, die Voreinstellung, oder **Ausgewählte Projekte**, die du in einer Liste unter der Zeile ankreuzt.
+Eine eingeschränkte Zeile zeigt, wie viele es sind, etwa **2 Projekte**; zeig darauf, um zu sehen, welche.
+Eine Verbindung, die du später hinzufügst, beginnt mit **Alle Projekte**.
+
+Arbeit in einem Projekt erreicht nur die Verbindungen mit **Alle Projekte** und die, die dieses Projekt nennen.
+Ein Crewmitglied in einem nicht genannten Projekt sieht die Verbindung nicht, und ein Aufruf an sie wird abgelehnt.
+Arbeit, die zu keinem Projekt gehört, erreicht nur Verbindungen mit **Alle Projekte**: die eigenen Aufrufe deines ersten Offiziers, deine Panels und eine Automatisierung ohne Projekt.
+Dein erster Offizier weiß trotzdem, wo eine eingeschränkte Verbindung genutzt wird, und gibt Arbeit, die sie braucht, an eine Aufgabe in einem dieser Projekte.
+Eine Automatisierung in einem Projekt, das die Verbindung nennt, bringt deren Ereignisse als Teil dieser Automatisierung zu deinem ersten Offizier, denn dein erster Offizier liest, was jede Automatisierung bringt.
+Eine Automatisierung, deren Projekt die Verbindung, auf die sie hört, nicht nutzen darf, wartet und läuft von selbst wieder an, sobald du **Verwenden für** oder das Projekt der Automatisierung änderst.
+
+**Verwenden für** schränkt nur ein, wohin eine Verbindung reicht.
+Jede Aktion behält ihre eigene Regel, und nur du kannst **Verwenden für** ändern.
+
+Die Zeilen für GitHub, GitLab, GitHub Enterprise und Bitbucket haben kein **Verwenden für**: Ein Projekt nutzt die Anmeldung dort, wo es liegt.
+
+Um Privates und Arbeit zu trennen, verbinde beides als eigene Zeile, etwa zwei Slack-Zeilen oder zwei MCP-Server, und gib jeder ihr eigenes **Verwenden für**.
+Arbeit in deinen privaten Projekten erreicht dann dein privates Slack und Arbeit in deinen Arbeitsprojekten dein Arbeits-Slack.
+Es gibt nichts umzuschalten.
+
+Die Seite eines Projekts listet die Verbindungen, die seine Arbeit erreichen darf; siehe [Projekte](/de/projects/#the-integrations-a-project-uses).
 
 ## GitHub, GitLab, GitHub Enterprise und Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

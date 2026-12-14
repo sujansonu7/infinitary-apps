@@ -22,6 +22,7 @@ Open a row to see its actions, and what it can tell your automations.
 The menu at the end of a row has:
 
 - **Paused**: while its switch is on, nobody reaches it.
+- **Use on**, which sets which projects may use it; see [Use a connection only on some projects](#use-a-connection-only-on-some-projects).
 - **Check now**, which checks that the connection still works.
 - **Edit command**, available for a local MCP server.
 - **Sign out and remove**, or **Remove** for an MCP server.
@@ -29,6 +30,30 @@ The menu at the end of a row has:
 The buttons under the list connect something new, such as **GitHub**, **Google** or **MCP server**.
 You can also ask your first mate to connect something.
 A sign-in is always yours to make, so your first mate brings you a card that opens this tab.
+
+## Use a connection only on some projects
+
+**Use on**, in a row's menu, sets which projects may use that connection: **All projects**, the default, or **Selected projects**, ticked in a list that opens under the row.
+A limited row shows how many, such as **2 projects**; point at it to see which.
+A connection you add later starts on **All projects**.
+
+Work in a project reaches only the connections on **All projects** and the ones that list it.
+A crewmate in a project left out does not see the connection, and a call to it is refused.
+Work that belongs to no project reaches only connections on **All projects**: your first mate's own calls, your panels, and an automation with no project.
+Your first mate still knows where a limited connection is used, and sends work that needs it to a task in one of those projects.
+An automation in a project the connection lists brings its events to your first mate as part of that automation, since your first mate reads what each automation brings.
+An automation whose project may not use the connection it listens to waits, and starts again by itself once you change **Use on** or the automation's project.
+
+**Use on** only narrows where a connection reaches.
+Each action keeps its own rule, and only you can change **Use on**.
+
+GitHub, GitLab, GitHub Enterprise and Bitbucket rows have no **Use on**: a project uses the sign-in of where it lives.
+
+To keep personal and work apart, connect each as a row of its own, such as two Slack rows or two MCP servers, and give each its own **Use on**.
+Work in your personal projects then reaches your personal Slack, and work in your work projects reaches your work Slack.
+There is nothing to switch.
+
+A project's page lists the connections its work may reach; see [Projects](/projects/#the-integrations-a-project-uses).
 
 ## GitHub, GitLab, GitHub Enterprise and Bitbucket
 

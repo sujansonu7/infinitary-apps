@@ -104,6 +104,23 @@
   overflow-wrap: anywhere;
 }
 
+/* A connection's Use on, under its row and indented to its name as the row's
+   other panels are. While it is open the row and panel read as one block, as
+   an account's Use on does (subscriptions.css): the --bg-2 tint and a 2px
+   accent edge on the leading side run from the row through the panel. */
+.fm-integrations-use-on {
+  padding: var(--space-2) var(--space-4) var(--space-3) calc(var(--space-4) + 20px);
+}
+
+.fm-forges-box > :has(> .fm-integrations-use-on) {
+  background: var(--bg-2);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+[dir="rtl"] .fm-forges-box > :has(> .fm-integrations-use-on) {
+  box-shadow: inset -2px 0 0 var(--accent);
+}
+
 /* An open row's keys: each slot, whether it is kept, and a write-only field. */
 .fm-integrations-keys {
   padding: 0 var(--space-4) 12px calc(var(--space-4) + 20px);

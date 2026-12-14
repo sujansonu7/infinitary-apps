@@ -230,7 +230,7 @@ Mail's five minutes is the captain's "Every 5 minutes, like Calendar" on INF-726
 A look that fails because Google asked the app to wait, until midnight Pacific time for a daily limit, fails with those words and tries again at the rule's next look (`docs/integrations.md`, "Google").
 
 - The Scheduler looks for each enabled event rule on its tick when the event's `every` comes round, counted in ticks, so a development run's shortened tick looks sooner (`tickPeriodFor`).
-  A `shared` event, such as Gmail's new mail, splits its `every` among its turned-on rules that look: with n of them, each looks every `every` times n ticks, so together they spend one rule's allowance; a rule waiting on a paused integration or a replaced connection is not counted.
+  A `shared` event, such as Gmail's new mail, splits its `every` among its turned-on rules that look: with n of them, each looks every `every` times n ticks, so together they spend one rule's allowance; a rule waiting on a paused integration, a replaced connection or a connection whose Use on leaves its project out is not counted.
   A look runs beside the tick, one per rule at a time, through `IntegrationsService.look`.
 - Each rule keeps its own cursor at the integration (`schedules.event_cursor`, migration 89).
   Its first look only finds its place, so what arrived before it was turned on never fires.
@@ -242,6 +242,14 @@ A look that fails because Google asked the app to wait, until midnight Pacific t
 - While the rule's delivery waits unsent, new events fold into it as scheduled occurrences do: the message is rewritten with every event and says more arrived while it waited.
 - A cursor the integration lost (a mail history that expired, a file cut short) answers `resynced`: the rule listens again from now, sends nothing for the gap, and the feed says so.
 - A paused, signed-out or removed integration answers no look; the rule keeps its place and waits without looking, and none of that time counts as failed looks ("When every look fails").
+- A rule listens to a connection limited to some projects only while the rule's project is one the connection is used on, and a rule with no project listens only to connections on All projects (`docs/integrations.md`, "Use on"; `looksAt` reads the connection's `useOn` beside Paused).
+  A rule that no longer passes waits without looking, as one on a paused integration does, and keeps its place, and it looks again by itself once the connection's Use on or the rule's project lets it.
+  A hold's, a start gate's and a put-off's rule follows its task's project, not one of its own (`Scheduler.ruleProject`), and the automations view carries that project as `useOnProjectId`, so its waiting words name the project it looks on.
+  A hold or a start gate on a connection whose Use on leaves its task's project out is refused when it is asked for, saying where the connection is used, since nothing would ever watch for it (`Scheduler.refusedByUseOn`, `useOnRuleRefusal`); a put-off's rule left out waits as any rule does.
+  Its page says why in place of its When, in the state line under its name in Settings → Automation and in the When of its page on the phone: Waiting: Work Slack is not used on this automation's project, or, for a rule with no project, Waiting: this automation has no project, so it waits until Work Slack is used on All projects (`automationUseOnWhen`, `src/renderer/src/settings/projectIntegrationsWords.ts`).
+  The computer's rules list shows no When; the phone's keeps the rule's own When, since the phone draws its list without reading the connections (`automationPage`).
+  A rule that passes brings the connection's events to the first mate as part of that rule's delivery, since the first mate reads what each rule delivers; so a connection limited to some projects still reaches the first mate's turn through a rule in a listed project, though the first mate's own calls to it are refused.
+  Saving such a rule is not refused: it is saved and waits, as a rule on a paused integration is.
 - A rule keeps which connection its integration's id stood for when it was pointed there (`schedules.event_connection`; `docs/integrations.md`, "Which connection"), and looks only while the id still stands for it.
   Once that connection is removed or replaced - the same id signed in as another account, or another server added under the same name - the rule waits, and Settings and the rule's `stopped` say why; a rule saved before rules kept a connection waits the same way.
   An edit that keeps the integration and event keeps the connection, so nothing moves a rule onto a replacement unasked.

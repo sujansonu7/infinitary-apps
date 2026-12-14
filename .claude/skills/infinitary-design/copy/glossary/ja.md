@@ -59,6 +59,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | concept | 概念 | A Knowledge entry, as on cards. |
 | configuration profile (Mac) | 構成プロファイル | As Apple's Japanese and the app's Set by your organization rows name it. |
 | conflict (avoided) | 食い違い | Vocabulary rule: the word conflict is not restored. |
+| connection (an integration's row) | 接続 | One row in Settings → Integrations; its Use on is 使用先, as an account's. |
 | connection (between concepts) | つながり | Plain word for a graph link. |
 | connection file | 接続ファイル | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | 会話 | Replaces session and transcript. |

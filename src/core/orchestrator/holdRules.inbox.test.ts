@@ -75,6 +75,8 @@ describe("a hold a connected source's event ends (INF-5145 part 2)", () => {
       store: settings,
       reads,
       now: () => clock.now,
+      // A hold's rule looks as its task, whose project the inbox is used on (All projects).
+      projects: { of: (taskId) => tasks.get(taskId)?.projectId ?? null, named: () => undefined },
     });
     await integrations.signIn(INBOX_ID);
     // The inbox as a polling source whose look crosses a slow network.

@@ -371,6 +371,7 @@ describe("the gateway on a GitLab project, through crewmate tools and the key ma
       const { service, tasks, seen } = await fixture({ host });
       const firstmateAsks: IntegrationAsk[] = [];
       const integrations = new IntegrationsService({
+        projects: { of: () => null, named: () => undefined },
         bindings: [
           forgeHostIntegration("gitlab", {
             signIns: {

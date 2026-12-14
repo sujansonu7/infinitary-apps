@@ -105,6 +105,7 @@ Every connected account has a Use on setting: All projects, the default, or Sele
 It covers subscriptions, key sign-ins, Custom API connections, Amazon Bedrock and each computer's own accounts alike, and nothing sets it from a plan's kind.
 `usedOn` is the one rule every routing path reads: an account serves a task only while it is on All projects or lists the task's project, and work tied to no project uses only an account on All projects.
 An account saved before the setting existed reads All projects.
+The same rule and the same picker serve each integration connection that takes Use on, in Settings → Integrations (`docs/integrations.md`, "Use on").
 
 After a sign-in from Add account, if another account is already connected here or on a computer that runs work, the new row asks once where to use it, in the same projects picker the menu opens, under the same "Use {account} on" legend naming the new account.
 All projects is selected; Selected projects opens the picker's search and project boxes.

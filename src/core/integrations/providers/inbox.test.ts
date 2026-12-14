@@ -42,6 +42,7 @@ async function setup() {
   // As the app wires it: the switch is the connection's pause (INF-1567).
   inbox.pausedThrough(() => settings.read()[INBOX_ID]?.paused === true);
   const integrations = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [inbox.binding()],
     store: settings,
   });

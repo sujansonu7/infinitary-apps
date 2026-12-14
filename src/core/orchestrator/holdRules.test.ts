@@ -19,6 +19,7 @@ import {
   settle,
 } from "../../../tests/helpers/idleLadderHarness";
 import { tmpUserData } from "../../../tests/helpers/migrations";
+import { automationRuleOf } from "../automationViews";
 import { createTaskTools } from "../pi/taskTools";
 import { piToolsOf } from "../pi/toolSpec";
 import { openDatabase, RELEASE_WAITS_TO_TAGS_VERSION } from "../storage/db";
@@ -28,7 +29,8 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { type FirstmateTaskToolsHost, firstmateTaskTools } from "./firstmateTaskTools";
-import { Scheduler } from "./scheduler";
+import { linkedRuleProject } from "./putOffs";
+import { Scheduler, type SchedulerEvents } from "./scheduler";
 import { lookOnClose, TASK_CLOSED_EVENT, TASK_EVENTS_ID, withTaskEvents } from "./taskEvents";
 
 fakeCrewTimersEachTest();
@@ -52,8 +54,12 @@ describe("a hold an event ends sooner (INF-5145 part 2)", () => {
   const { clock, hostClock, stopped } = idleLadderHarness();
   const reason = "the Windows run installing the alpha";
 
-  /** A stopped crewmate, the run it waits on as another task, and Automation bound as at home. */
-  async function heldOnEvent() {
+  /**
+   * A stopped crewmate, the run it waits on as another task, and Automation
+   * bound as at home; `limit`, from the crewmate's project, limits the
+   * event's connection to those projects (docs/integrations.md, "Use on").
+   */
+  async function heldOnEvent(limit?: (project: string) => readonly string[]) {
     const harness = await stopped();
     const { supervisor, tasks } = harness;
     const run = seedTask(tasks, {
@@ -62,13 +68,28 @@ describe("a hold an event ends sooner (INF-5145 part 2)", () => {
       status: "running",
     });
     const notify = vi.fn();
+    const own = withTaskEvents(tasks);
+    const project = tasks.get(harness.taskId)?.projectId ?? "";
+    const limited: SchedulerEvents = {
+      find: (integration, event) => {
+        const found = own.find(integration, event);
+        return found && limit ? { ...found, useOn: limit(project) } : found;
+      },
+      look: (...args) => own.look(...args),
+    };
     const scheduler = new Scheduler({
       store: new ScheduleStore(freshDatabase()),
       notify,
       broadcastEvent: () => {},
       now: hostClock,
-      events: withTaskEvents(tasks),
+      events: limited,
       endHold: (taskId, ruleId, events) => supervisor.holdRules.ran(taskId, ruleId, events),
+      linkedProject: linkedRuleProject(tasks, supervisor.cards.putOffs),
+      projectOf: (id) => {
+        if (id === "p-elsewhere") return { key: "ELSE", name: "Elsewhere" };
+        const named = tasks.projects.get(id);
+        return named ? { key: named.key, name: named.name } : undefined;
+      },
     });
     supervisor.holdRules.bindRules(scheduler);
     lookOnClose(tasks, scheduler);
@@ -88,8 +109,93 @@ describe("a hold an event ends sooner (INF-5145 part 2)", () => {
       await scheduler.settled();
       await settle();
     };
-    return { ...harness, run, scheduler, notify, update, onEvent, until, waiting, closeRun };
+    return {
+      ...harness,
+      run,
+      project,
+      scheduler,
+      notify,
+      update,
+      onEvent,
+      until,
+      waiting,
+      closeRun,
+    };
   }
+
+  // A hold's rule keeps no project of its own: Use on reads its task's, so a
+  // connection limited to the task's project ends the hold, and one limited
+  // elsewhere refuses it, saying where it is used.
+  it("ends the hold on a connection whose Use on lists the task's project", async () => {
+    const h = await heldOnEvent((project) => [project]);
+    const text = await h.update({
+      task: h.taskId,
+      hold: { until: new Date(h.until).toISOString(), reason, on_event: h.onEvent },
+    });
+    expect(text).toContain("ends it sooner");
+    const [rule] = h.waiting();
+    expect(rule?.projectId).toBeUndefined();
+    // Automation is told the project it looks on, its task's, so it never says it has none.
+    if (!rule) throw new Error("the hold made no rule");
+    expect(h.project).not.toBe("");
+    const shown = automationRuleOf({ scheduler: h.scheduler }, rule);
+    expect(shown).toMatchObject({ useOnProjectId: h.project });
+    expect(shown).not.toHaveProperty("projectId");
+    expect(h.tasks.get(h.taskId)?.gate).toMatchObject({ ref: rule?.id });
+    const prompts = h.crewmate.promptCalls.length;
+    await h.closeRun();
+    expect(h.crewmate.promptCalls).toHaveLength(prompts + 1);
+    expect(h.crewmate.promptCalls.at(-1)).toContain(
+      `The event this task was waiting for came (${reason}):`,
+    );
+    expect(h.tasks.get(h.taskId)?.gate).toBeNull();
+  });
+
+  it("refuses a hold on a connection whose Use on leaves the task's project out, saying where it is used", async () => {
+    const h = await heldOnEvent(() => ["p-elsewhere"]);
+    const text = await h.update({
+      task: h.taskId,
+      hold: { until: new Date(h.until).toISOString(), reason, on_event: h.onEvent },
+    });
+    expect(text).toContain("is used only on ELSE, not on this task's project");
+    expect(text).toContain("Use on in Settings → Integrations");
+    expect(text).not.toContain("could not start watching");
+    expect(h.scheduler.rules()).toEqual([]);
+    expect(h.tasks.get(h.taskId)?.gate).toBeNull();
+  });
+
+  it.each([
+    ["lists", (project: string) => [project]],
+    ["leaves out", () => ["p-elsewhere"]],
+  ] as const)(
+    "a part's start on a connection whose Use on %s its project waits only while it can come",
+    async (listed, limit) => {
+      const h = await heldOnEvent(limit);
+      const why = "the Windows run's result";
+      const part = seedTask(h.tasks, {
+        id: "after-run",
+        title: "Write up the Windows run",
+        status: "queued",
+        gate: { kind: "at-time", reason: why },
+      });
+      const watched = h.supervisor.holdRules.watchStart(part.id, h.onEvent);
+      await h.scheduler.settled();
+      if (listed === "leaves out") {
+        // Nothing would ever watch for it, so the part does not wait for it, and says why.
+        expect(watched.ok).toBe(false);
+        expect(watched.text).toContain("is used only on ELSE, not on this task's project");
+        expect(h.scheduler.rules()).toEqual([]);
+        expect(h.tasks.get(part.id)?.gate?.ref).toBeUndefined();
+        return;
+      }
+      expect(watched.ok).toBe(true);
+      const [rule] = h.scheduler.rules();
+      expect(h.tasks.get(part.id)?.gate).toMatchObject({ kind: "at-time", ref: rule?.id });
+      expect(h.scheduler.rule(rule?.id ?? "").cursor).toBeDefined();
+      await h.closeRun();
+      expect(h.tasks.get(part.id)?.gate?.ref).toBeUndefined();
+    },
+  );
 
   it("the event ends the hold once, on its own, telling the crewmate what arrived", async () => {
     const h = await heldOnEvent();

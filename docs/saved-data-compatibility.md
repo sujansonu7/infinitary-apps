@@ -1115,3 +1115,15 @@ A started task's switch to another model that waits for its crewmate's turn is t
 Both are optional fields in JSON the tables already hold, so no migration adds them, and a task saved before them has no switch waiting and routes as it did.
 An older build's shape schema strips both on read, so it neither shows nor runs a waiting switch and routes the task by its other fields; its next write of that table drops them.
 The format revision therefore stays at 1.
+
+## Use on for integrations
+
+Which projects each integration connection is used on lives in a file of its own, `integrations/use-on.json`, one entry per integration id, beside `settings.json` (`docs/integrations.md`, "Use on").
+An older build reads `settings.json` strictly and would read every saved setting as the defaults past a field it does not know, so Use on never goes in it, and a Use on write leaves `settings.json` byte for byte as it was.
+An older build ignores the new file, so every project reaches every connection there, as before the setting existed; back on this build, every saved limit holds again.
+A profile saved before it has no file, which reads as every connection on All projects.
+What cannot be read reaches less, never more: an entry that does not read leaves its connection used on no project, and a file that cannot be read at all leaves every connection that takes Use on used on no project, with one warning each time it turns unreadable.
+The first save after that writes a new file and keeps the one it could not read beside it whole, as `use-on.unreadable.json`, or `use-on.unreadable-2.json` and on past one kept earlier.
+An entry for an id no connection lists now is kept, so a connection signed out for a while comes back under its limit, and a project id saved in it that no project has any more matches nothing.
+The integrations view's `useOn` is an optional field, which a view without the change ignores (`src/shared/contract-changes/integration-use-on.md`).
+No database migration runs, and the format revision stays at 1.

@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#the-integrations-a-project-uses":
+    "ae1fef2fcfe5d210"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,12 @@ Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt**, **Überprüfu
 Sobald ein Konto mit **Verwenden für** eingeschränkt ist, zeigt die Seite eines Projekts in **Einstellungen → Projekte** eine Zeile **Konten**: die Konten, auf denen seine Arbeit laufen darf, auf diesem Computer und auf deinen anderen Computern.
 Um das zu ändern, öffne das Menü des Kontos in **Einstellungen → Intelligenz** und wähle **Verwenden für**; siehe [Wählen, welches Konto was tut](/de/subscriptions-and-quota/#choose-which-account-does-what).
 Darf kein Konto das Projekt ausführen, wartet seine Arbeit, bis eines es darf.
+
+## Die Integrationen eines Projekts {#the-integrations-a-project-uses}
+
+Sobald eine Verbindung mit **Verwenden für** eingeschränkt ist, zeigt die Seite eines Projekts in **Einstellungen → Projekte** eine Zeile **Integrationen**: die Verbindungen, die seine Arbeit erreichen darf.
+Um das zu ändern, öffne das Menü der Verbindung in **Einstellungen → Integrationen** und wähle **Verwenden für**; siehe [Eine Verbindung nur in manchen Projekten nutzen](/de/integrations/#use-a-connection-only-on-some-projects).
+Darf seine Arbeit keine erreichen, sagt die Zeile das.
 
 ## Ein Projekt entfernen {#remove-a-project}
 

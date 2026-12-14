@@ -2,10 +2,12 @@ import { z } from "zod";
 import * as m from "./i18n/messages.generated";
 
 /**
- * Use on (docs/subscriptions-tab.md, "Use on"): the projects an account may
- * serve. Absent is All projects, as on every account saved before the
- * setting existed; a list is Selected projects, by project id. The one rule
- * every routing path reads is `usedOn`.
+ * Use on (docs/subscriptions-tab.md, "Use on"): the projects an account or
+ * an integration connection may serve (docs/integrations.md, "Use on";
+ * which connections take it is `integrationUseOn.ts`). Absent is All
+ * projects, as on every account and connection saved before the setting
+ * existed; a list is Selected projects, by project id. The one rule every
+ * routing path and the integrations door read is `usedOn`.
  */
 
 /** The most projects one account's Use on lists; more is refused, never cut. */

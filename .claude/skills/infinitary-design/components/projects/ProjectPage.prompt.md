@@ -14,6 +14,11 @@ Every project's page has the same parts in the same order, with one repository o
 2. The heading: the project's name at `--text-md`, weight 500, then in quiet mono words its task key and its count of repositories, "HBL · 2 repositories".
 3. The uppercase micro label "Project" over one box holding the Name row: an Input and a small secondary Save.
    In a project of one, Name renames the project and its repository together, in mono, as it always has; in a project of several it names the project alone, and says each repository keeps its own name.
+   Under Name, once any account is limited by its Use on, the read-only Accounts row lists the accounts that may serve this project's work, at `--text-sm` `--fg-1`, with no control.
+   Under it, once any connection in Settings → Integrations is limited by its Use on, the Integrations row is drawn the same way: its description "The connections this project's work may reach.
+   Change a connection's Use on in Settings → Integrations.", then the connections by name, or "None.
+   Set a connection's Use on in Settings → Integrations." when it reaches none.
+   Neither row shows while nothing of its kind is limited, since every project then reaches everything.
 4. The uppercase micro label "Tags" over one box of the project's tags, alphabetical: each row names the tag at `--text-sm`, weight 500, with how many tasks carry it in quiet mono words beside it, its description under it in `--fg-3`, and small ghost Edit and Remove at its end, their names saying which tag.
    Add a tag, a small secondary Button, ends the box; with no tags a quiet line above it says what a tag is for, naming bug, feature and idea.
    With no tags and no form open, Suggest tags, a small primary Button, leads Add a tag in the same row, and one quiet `--text-xs` `--fg-3` line under them says it asks the first mate, who answers on a card, or, while the main message is held, why.

@@ -3,7 +3,9 @@ source:
   start:
     "2a45f040d3491b41"
   "#where-integrations-live":
-    "9267803a718b9a80"
+    "5a16bc84ebaf9dd5"
+  "#use-a-connection-only-on-some-projects":
+    "a48af57d159354a1"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "aaf85f26d19f3420"
   "#google-gmail-calendar-drive-docs-and-sheets":
@@ -53,6 +55,7 @@ Abra uma linha para ver as ações dela e o que ela pode avisar às suas automa�
 O menu no fim de uma linha tem:
 
 - **Pausada**: enquanto o interruptor estiver ligado, ninguém a alcança.
+- **Usar em**, que define quais projetos podem usá-la; veja [Usar uma conexão só em alguns projetos](#use-a-connection-only-on-some-projects).
 - **Verificar agora**, que verifica se a conexão ainda funciona.
 - **Editar comando**, disponível para um servidor MCP local.
 - **Sair e remover**, ou **Remover** para um servidor MCP.
@@ -60,6 +63,30 @@ O menu no fim de uma linha tem:
 Os botões abaixo da lista conectam algo novo, como **GitHub**, **Google** ou **Servidor MCP**.
 Você também pode pedir ao seu imediato que conecte algo.
 Fazer login é sempre com você, então seu imediato traz um cartão que abre esta aba.
+
+## Usar uma conexão só em alguns projetos {#use-a-connection-only-on-some-projects}
+
+**Usar em**, no menu de uma linha, define quais projetos podem usar essa conexão: **Todos os projetos**, o padrão, ou **Projetos escolhidos**, que você marca numa lista que se abre embaixo da linha.
+Uma linha limitada mostra quantos são, por exemplo **2 projetos**; aponte para ela para ver quais.
+Uma conexão que você adicionar depois começa em **Todos os projetos**.
+
+O trabalho de um projeto só alcança as conexões em **Todos os projetos** e as que o incluem.
+Um tripulante de um projeto que ficou de fora não vê a conexão, e uma chamada a ela é recusada.
+O trabalho que não pertence a nenhum projeto só alcança conexões em **Todos os projetos**: as chamadas do próprio imediato, seus painéis e uma automação sem projeto.
+Seu imediato continua sabendo onde uma conexão limitada é usada, e manda o trabalho que precisa dela para uma tarefa em um desses projetos.
+Uma automação de um projeto que a conexão inclui leva os eventos dela ao seu imediato como parte dessa automação, já que o seu imediato lê o que cada automação traz.
+Uma automação cujo projeto não pode usar a conexão que ela escuta espera, e volta sozinha assim que você muda o **Usar em** ou o projeto da automação.
+
+**Usar em** só restringe até onde uma conexão chega.
+Cada ação mantém a própria regra, e só você pode mudar o **Usar em**.
+
+As linhas do GitHub, GitLab, GitHub Enterprise e Bitbucket não têm **Usar em**: um projeto usa o login do lugar onde ele fica.
+
+Para separar o pessoal do trabalho, conecte cada um como uma linha própria, por exemplo duas linhas do Slack ou dois servidores MCP, e dê a cada uma o seu próprio **Usar em**.
+Aí o trabalho dos seus projetos pessoais alcança o seu Slack pessoal, e o dos seus projetos de trabalho, o Slack do trabalho.
+Não há nada para alternar.
+
+A página de um projeto lista as conexões que o trabalho dele pode alcançar; veja [Projetos](/pt-br/projects/#the-integrations-a-project-uses).
 
 ## GitHub, GitLab, GitHub Enterprise e Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
 

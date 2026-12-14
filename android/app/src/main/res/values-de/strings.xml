@@ -5208,6 +5208,8 @@
     <string name="settingsAutomationTurnOnQuestion">Diese Automatisierung einschalten?</string>
     <string name="settingsAutomationUpdateForTimes">Diese Automatisierung läuft mehrmals am Tag, was diese Version der App nicht anzeigen kann. Aktualisiere die App, um sie zu ändern.</string>
     <string name="settingsAutomationUpdateHomeForTimes">Aktualisiere Infinitary auf dem Computer, auf dem dein erster Offizier lebt, bevor du einer Automatisierung mehrere Uhrzeiten am Tag gibst.</string>
+    <string name="settingsAutomationUseOnWhen">Wartet: %1$s wird für das Projekt dieser Automatisierung nicht verwendet</string>
+    <string name="settingsAutomationUseOnWhenNoProject">Wartet: Diese Automatisierung hat kein Projekt und wartet, bis %1$s für „Alle Projekte“ verwendet wird</string>
     <string name="settingsAutomationVersion">Version %1$s</string>
     <string name="settingsAutomationWed">Mi</string>
     <string name="settingsAutomationWednesday">Mittwoch</string>
@@ -6075,6 +6077,7 @@
     <string name="settingsIntegrationsThroughCli">über GitHub CLI</string>
     <string name="settingsIntegrationsTitle">Integrationen</string>
     <string name="settingsIntegrationsUnreachable">nicht erreichbar</string>
+    <string name="settingsIntegrationsUseOnUnread">Das gespeicherte „Verwenden für“ dieser Verbindung ließ sich nicht lesen, deshalb nutzt kein Projekt sie, bis du „Verwenden für“ erneut speicherst.</string>
     <string name="settingsKeepHomeFailed">Dein erster Offizier konnte keinen behalten. Versuche es noch einmal.</string>
     <string name="settingsKeepHomeHere">Diesen behalten</string>
     <string name="settingsKeepHomeLabel">Zwei erste Offiziere</string>
@@ -6540,6 +6543,10 @@
     <string name="settingsProjectsFolderSave">Speichern</string>
     <string name="settingsProjectsFolderUseDefault">Standard verwenden</string>
     <string name="settingsProjectsGroupNameDescription">Dein Projekt behält sein Kürzel %1$s und seinen Verlauf. Jedes Repository behält seinen eigenen Namen.</string>
+    <string name="settingsProjectsIntegrations">Integrationen</string>
+    <string name="settingsProjectsIntegrationsDescription">Die Verbindungen, die die Arbeit dieses Projekts erreichen darf. „Verwenden für“ einer Verbindung änderst du unter Einstellungen → Integrationen.</string>
+    <string name="settingsProjectsIntegrationsLine">Integrationen: %1$s</string>
+    <string name="settingsProjectsIntegrationsNone">Keine. Leg „Verwenden für“ einer Verbindung unter Einstellungen → Integrationen fest.</string>
     <string name="settingsProjectsIntro">Füg hier ein Projekt hinzu oder frag deinen ersten Offizier, und öffne eines, um zu ändern, wie es arbeitet. Eine Zeile nennt nur, was anders eingestellt ist als bei einem neuen Projekt: Das wird als Pull Requests dort angeboten, wo es liegt, wartet vor dem Zusammenführen auf dein Wort, nutzt Sorgfalt Standard und läuft auf einem automatisch gewählten Computer.</string>
     <string name="settingsProjectsLabel">Projekte</string>
     <string name="settingsProjectsMoveChoose">Projekt wählen</string>

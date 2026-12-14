@@ -41,6 +41,7 @@ export function askingAhead(options: { reader?: boolean } = {}) {
   const presented: string[] = [];
   const allowances = new Map<string, IntegrationAllowance[]>();
   const service = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [binding],
     store,
     asks: {

@@ -282,6 +282,7 @@ function notesService(audit: ConstructorParameters<typeof IntegrationsService>[0
   const kept = new Map<string, IntegrationAsk>();
   const allowed = new Map<string, IntegrationAllowance[]>();
   const service = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [binding],
     store: new IntegrationSettingsStore(scratchDir("audit-integrations-")),
     ...(audit ? { audit } : {}),

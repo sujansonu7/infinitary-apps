@@ -58,6 +58,7 @@ function fixture() {
   const kept = new Map<string, IntegrationAsk>();
   const allowances = new Map<string, IntegrationAllowance[]>();
   const service = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [binding],
     store,
     asks: {

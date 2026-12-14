@@ -301,6 +301,7 @@ describe("the gateway on a Bitbucket Cloud repository, through crewmate tools", 
   it("reaches Bitbucket through its integration row, and keeps a change for one click", async () => {
     const { service, tasks, seen } = await fixture();
     const integrations = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [
         forgeHostIntegration("bitbucket", {
           signIns: {

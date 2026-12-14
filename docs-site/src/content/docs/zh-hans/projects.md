@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#the-integrations-a-project-uses":
+    "ae1fef2fcfe5d210"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,12 @@ Infinitary 重新启动后会记住你的聚焦。
 一旦有账户用 **用于** 设了限制，**设置 → 项目** 中的项目页面会显示一行 **账户**：列出它的工作可以运行的账户，包括这台电脑和你的其他电脑上的。
 要更改，请在 **设置 → 智能** 中打开该账户的菜单并选择 **用于**；参见[选择每个账户做什么](/zh-hans/subscriptions-and-quota/#choose-which-account-does-what)。
 如果没有账户可以运行该项目，它的工作会等到有账户可以为止。
+
+## 项目使用的集成 {#the-integrations-a-project-uses}
+
+一旦有连接用 **用于** 设了限制，**设置 → 项目** 中的项目页面会显示一行 **集成**：列出它的工作可以访问的连接。
+要更改，请在 **设置 → 集成** 中打开该连接的菜单并选择 **用于**；参见[只在部分项目中使用某个连接](/zh-hans/integrations/#use-a-connection-only-on-some-projects)。
+如果它的工作一个连接都不能访问，这一行会说明。
 
 ## 移除项目 {#remove-a-project}
 

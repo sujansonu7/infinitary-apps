@@ -109,6 +109,7 @@ async function world() {
   let deleteNow: (() => Promise<unknown>) | undefined;
   let deleting: Promise<unknown> | undefined;
   integrations = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [
       googleIntegration({
         root: paths.integrationsDir,

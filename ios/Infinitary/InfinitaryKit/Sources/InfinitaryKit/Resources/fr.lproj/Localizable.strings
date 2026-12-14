@@ -4438,6 +4438,8 @@
 "settingsAutomationTurnOnQuestion" = "Activer cette automatisation ?";
 "settingsAutomationUpdateForTimes" = "Cette automatisation s’exécute plusieurs fois par jour, ce que cette version de l’app ne peut pas afficher. Mettez l’app à jour pour la modifier.";
 "settingsAutomationUpdateHomeForTimes" = "Mettez Infinitary à jour sur l’ordinateur où vit votre second avant de donner plusieurs heures par jour à une automatisation.";
+"settingsAutomationUseOnWhen" = "En attente : le projet de cette automatisation n’utilise pas %1$@";
+"settingsAutomationUseOnWhenNoProject" = "En attente : cette automatisation n’a pas de projet, elle attend donc que %1$@ soit utilisé pour « Tous les projets »";
 "settingsAutomationVersion" = "version %1$@";
 "settingsAutomationWed" = "Mer";
 "settingsAutomationWednesday" = "Mercredi";
@@ -5241,6 +5243,7 @@
 "settingsIntegrationsThroughCli" = "via GitHub CLI";
 "settingsIntegrationsTitle" = "Intégrations";
 "settingsIntegrationsUnreachable" = "injoignable";
+"settingsIntegrationsUseOnUnread" = "Le « Utiliser pour » enregistré de cette connexion n’a pas pu être lu : aucun projet ne l’utilise tant que vous n’enregistrez pas à nouveau son « Utiliser pour ».";
 "settingsKeepHomeFailed" = "Votre second n’a pas pu en garder un. Réessayez.";
 "settingsKeepHomeHere" = "Garder celui-ci";
 "settingsKeepHomeLabel" = "Deux seconds";
@@ -5674,6 +5677,10 @@
 "settingsProjectsFolderSave" = "Enregistrer";
 "settingsProjectsFolderUseDefault" = "Utiliser le dossier par défaut";
 "settingsProjectsGroupNameDescription" = "Votre projet garde sa clé %1$@ et son historique. Chaque dépôt garde son propre nom.";
+"settingsProjectsIntegrations" = "Intégrations";
+"settingsProjectsIntegrationsDescription" = "Les connexions que le travail de ce projet peut atteindre. Modifiez le réglage « Utiliser pour » d’une connexion dans Réglages → Intégrations.";
+"settingsProjectsIntegrationsLine" = "Intégrations : %1$@";
+"settingsProjectsIntegrationsNone" = "Aucune. Réglez « Utiliser pour » d’une connexion dans Réglages → Intégrations.";
 "settingsProjectsIntro" = "Ajoutez un projet ici ou demandez-le à votre second, et ouvrez-en un pour changer son fonctionnement. Une ligne indique seulement ce qui diffère d’un nouveau projet, qui est proposé en demandes de tirage là où il est hébergé, attend votre accord avant de fusionner, prend le soin Par défaut et s’exécute sur un ordinateur choisi automatiquement.";
 "settingsProjectsLabel" = "Projets";
 "settingsProjectsMoveChoose" = "Choisir un projet";

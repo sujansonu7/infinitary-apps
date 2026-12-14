@@ -45,6 +45,8 @@ export function automationRuleOf(
   const listened = scheduler.listening(record, events);
   const stopped = scheduler.stopped(record, events);
   const failing = scheduler.lookingFails(record);
+  // A hold's, a start gate's or a put-off's rule looks on its task's project.
+  const useOnProjectId = scheduler.ruleProject(record);
   return {
     id: record.id,
     ...(record.name ? { name: record.name } : {}),
@@ -52,6 +54,7 @@ export function automationRuleOf(
     spec: record.spec,
     prompt: record.prompt,
     ...(record.projectId ? { projectId: record.projectId } : {}),
+    ...(useOnProjectId !== (record.projectId ?? null) ? { useOnProjectId } : {}),
     ...(record.standingStarts ? { standingStarts: record.standingStarts } : {}),
     revision: record.revision,
     // An event rule has no next time: it runs when its event arrives.

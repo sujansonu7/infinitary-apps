@@ -20,6 +20,7 @@ import {
   HOST_INVOKE_CHANNELS,
   invokeContract,
 } from "./ipc";
+import { isPanelChange, PANEL_CHANGES } from "./panelChanges";
 import { DEFAULT_APPEARANCE } from "./preferences";
 import { remoteLoginWords } from "./remoteLogin";
 import { secretActionSchema } from "./secrets";
@@ -566,6 +567,24 @@ describe("action permissions and channel parity", () => {
       "automation-delete",
     ]);
     expect(ACTIONS["automation-edit"].tier).toBe("asked");
+  });
+  // Use on for integrations (docs/integrations.md, "Use on"): where a
+  // connection is used decides what an agent reaches, the first mate's own
+  // reach included, so it stays the captain's and no panel sends it.
+  it("keeps a connection's Use on with the captain, never the first mate or a panel", () => {
+    const line = ACTIONS["integration-use-on"];
+    expect(line.change).toBe("inf:integrations:use-on");
+    expect(actionRefusal(line, { kind: "firstmate", wake: "captain", evidence: "asked" })).toBe(
+      "This action stays with the captain in Settings.",
+    );
+    expect(PANEL_CHANGES["integration-use-on"]).toEqual([
+      "consent",
+      "Where a connection is used is the captain's consent",
+    ]);
+    expect(isPanelChange("integration-use-on")).toBe(false);
+    expect(
+      line.toRequest({ id: "mcp-work-slack", projects: ["p1"] }, undefined, (path) => path),
+    ).toEqual(["mcp-work-slack", ["p1"]]);
   });
   // INF-6925 finding 1: the first mate reads a rule's failing mark as
   // Settings shows it, from the same record.

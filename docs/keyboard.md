@@ -531,6 +531,8 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
   Escape on a page goes back to the list with focus on that project's line, and Escape on the list closes Settings.
 - Settings → Intelligence, a one-active provider's group (`docs/subscriptions-tab.md`): a hollow stop is a button of its own; Enter or Space arms the switch question under the group with focus on its Make {to} active, as the row menu's Make active does, and Escape closes the question alone, changing nothing, with focus back on the stop.
   The lit stop is a fact shown on rest (below).
+- Settings → Integrations, a row's Use on (`docs/integrations.md`, "Use on"): the row menu's keys reach and choose it, as an account's in Settings → Intelligence; it opens the projects picker under the row with focus on the checked choice, the menu button marked open while it shows.
+  Escape or Cancel closes the picker unsaved with focus back on the menu button, and Save stays off with its note until Selected projects names a project (`ProjectsPicker`).
 - Every other list in Settings (the Keyboard settings rows, the accounts, the devices) keeps Tab through its controls, because each row holds several.
 
 ### Seeing where focus is
@@ -556,7 +558,7 @@ The task record's body is a page of its own, which the window's label cannot rea
 - Settings -> Intelligence, an account's row: its status dot (`StatusDot`'s `focusable`), the ✱ crew work prefers, the lit stop of a one-active provider's account in use ("{account}, the active {provider} account") and the first mate tag, each named by its meaning, and each quota meter that has a reset time, named by its window, what is left and the reset (`quotaMeterName`).
 - Settings -> Intelligence and the first-launch gate: a provider chip that cannot be pressed stays a stop, marked `aria-disabled` rather than disabled, with its reason on rest and in its description; an account the gate shows in a chip's place says why it cannot answer yet the same way.
 - Settings -> Projects: the projects folder's path while it is cut; a custom API's model rows' dots in its form.
-- Settings -> Integrations: another computer's own GitHub row's status dot.
+- Settings -> Integrations: another computer's own GitHub row's status dot, and a limited connection's Use on tag, such as "2 projects", named by the projects (`UseOnTag`), as a limited account's is in Settings -> Intelligence.
 - The task record: the ages of Now, Progress and each finished item, each named by the short age and the exact time, and the checks' words, named by their words, when they started and when they were last read; the crew summary, which takes neither pointer nor keyboard, names them for assistive technology alone.
 - The record's key and a past card's strip while they are cut.
 - The task record's body: every age, on an Activity or ask line, a closed task's line and a card's line, named by the short age and the exact time; an Activity line that opens is itself the stop, and its age's name reads in the line's.

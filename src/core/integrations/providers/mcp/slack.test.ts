@@ -71,6 +71,7 @@ async function slackWorld(listed?: readonly string[]) {
     slackReach: slack.url,
   });
   const integrations = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [binding],
     store: new IntegrationSettingsStore(root),
     asks: {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { USE_ON_MAX, useOnSchema } from "./accountUseOn";
 import {
   hostOfServerIntegration,
   isServerIntegration,
@@ -406,6 +407,13 @@ export const integrationViewSchema = z
      * Absent where nobody but Infinitary asks.
      */
     asker: z.string().min(1).max(64).optional(),
+    /**
+     * Use on (docs/integrations.md, "Use on"): the project ids whose work
+     * may reach it; absent is All projects. Only a kind that takes it
+     * (`takesUseOn`) carries one. Empty while what was saved for it could
+     * not be read: it reaches no caller until the captain saves it again.
+     */
+    useOn: z.array(useOnSchema.element).max(USE_ON_MAX).optional(),
   })
   .strict();
 export type IntegrationView = z.infer<typeof integrationViewSchema>;

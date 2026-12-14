@@ -508,6 +508,17 @@ export const signInChannels = {
     ]),
     response: integrationsViewSchema,
   },
+  // Use on (docs/integrations.md, "Use on", `integration-use-on`): the
+  // projects whose work may reach the connection, null for All projects.
+  // Apart from `:configure` on purpose, since a panel granted that line
+  // and the first mate asked may send it, and this one stays the captain's.
+  "inf:integrations:use-on": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([integrationIdSchema, useOnSchema.nullable()]),
+    response: integrationsViewSchema,
+  },
   // Always allow here's saved places and open tasks' yeses (INF-7339 piece
   // 2), read apart from the integrations view, and the captain's Remove on
   // one place, which answers the list without it.

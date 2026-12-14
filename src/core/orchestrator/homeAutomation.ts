@@ -21,7 +21,7 @@ import { localTimeZone } from "./calendar";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { heartbeatBeat } from "./heartbeat";
 import type { OfferAnswers } from "./offerAnswers";
-import { waitThroughAutomation } from "./putOffs";
+import { linkedRuleProject, waitThroughAutomation } from "./putOffs";
 import { Scheduler, type SchedulerOptions } from "./scheduler";
 import { integrationEvents, withTaskEvents } from "./taskEvents";
 
@@ -116,6 +116,8 @@ export function startHomeAutomation({
         ? { key: project.key, name: project.name }
         : undefined;
     },
+    // A hold's, a start's or a put-off's rule is about its task's project (docs/integrations.md, "Use on").
+    linkedProject: linkedRuleProject(tasks, supervisor.cards.putOffs),
     repositoryOf: (repoId) => repos.get(repoId),
     fileRuleReady: (record) => projectFiles?.ready(record) ?? true,
   });

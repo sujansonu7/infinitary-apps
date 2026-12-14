@@ -59,6 +59,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | computer | 电脑 | Every computer, Macs, Linux and Windows alike, instead of machine or device type. |
 | concept | 概念 | A Knowledge entry, as on cards. |
 | configuration profile (Mac) | 配置描述文件 | Apple's own Simplified Chinese name, as Settings → General names a policy's place. |
+| connection (an integration's row) | 连接 | One row in Settings → Integrations; its Use on is 用于, as an account's. |
 | connection (between concepts) | 关联 | A graph link. |
 | connection file | 连接文件 | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
 | conversation | 对话 | Used instead of session or transcript. |

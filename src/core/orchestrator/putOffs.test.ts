@@ -32,8 +32,8 @@ import { ScheduleStore } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import type { CrewmateSpec } from "./crewSession";
-import { waitThroughAutomation } from "./putOffs";
-import { Scheduler } from "./scheduler";
+import { linkedRuleProject, waitThroughAutomation } from "./putOffs";
+import { Scheduler, type SchedulerEvents } from "./scheduler";
 import { TASK_CLOSED_EVENT, TASK_EVENTS_ID, withTaskEvents } from "./taskEvents";
 
 fakeCrewTimersEachTest();
@@ -48,7 +48,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
   const { clock, clockedSetup } = idleLadderHarness();
 
   /** A started crewmate task, the awaited secrets settings task beside it, and its emit_card. */
-  async function crewmateWithQuestion(readOnly = false, looks: "answer" | "fail" = "answer") {
+  async function crewmateWithQuestion(
+    readOnly = false,
+    looks: "answer" | "fail" = "answer",
+    /** The projects the task events are used on (docs/integrations.md, "Use on"), from the task's own. */
+    limit?: (project: string) => readonly string[],
+  ) {
     const crewmate = fakeCrewmate();
     const h = wakesThroughInbox(
       clockedSetup(crewmate, {
@@ -91,6 +96,15 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     const putOffs = h.supervisor.cards.putOffs;
     const rules = new ScheduleStore(h.db);
     const feed: string[] = [];
+    const own = withTaskEvents(h.tasks);
+    const limited: SchedulerEvents = {
+      find: (integration, event) => {
+        const found = own.find(integration, event);
+        const project = h.tasks.get(taskId)?.projectId;
+        return found && limit && project ? { ...found, useOn: limit(project) } : found;
+      },
+      look: (...args) => own.look(...args),
+    };
     const scheduler = new Scheduler({
       store: rules,
       notify: () => null,
@@ -100,14 +114,15 @@ describe("a put-off choice the app keeps (Not until…)", () => {
       now: () => clock.now,
       events:
         looks === "answer"
-          ? withTaskEvents(h.tasks)
+          ? limited
           : {
-              ...withTaskEvents(h.tasks),
+              ...limited,
               look: async () => {
                 throw new Error("The task record could not be read.");
               },
             },
       raise: (cardId) => void putOffs.raiseCard(cardId),
+      linkedProject: linkedRuleProject(h.tasks, putOffs),
     });
     waitThroughAutomation(putOffs, scheduler, h.tasks);
     /** One minute of the shared tick: Automation and the ready sweep, with their looks answered. */
@@ -391,6 +406,49 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     expect(h.shown()?.id).toBe(card.id);
     expect(h.supervisor.cards.putOffs.kept(card.id)).toBeUndefined();
   });
+
+  // A put-off's rule keeps no project of its own: Use on reads the project of
+  // the task its card belongs to, so a connection limited to that project
+  // still brings the card back, and one limited elsewhere brings it back at once.
+  it.each([
+    ["listed", (project: string) => [project], false],
+    ["left out", () => ["p-elsewhere"], true],
+  ] as const)(
+    "waits on a connection whose Use on has the card's task's project %s",
+    async (_listed, limit, backAtOnce) => {
+      const h = await crewmateWithQuestion(false, "answer", limit);
+      await h.emitCard.run({
+        ...STORAGE_QUESTION,
+        actions: [
+          { id: "yes", label: "Turn it on", default: true },
+          {
+            id: "after-settings",
+            label: `Not until ${h.settings.key} closes`,
+            until: { kind: "close", task: h.settings.key },
+          },
+        ],
+      });
+      await h.endTurn();
+      const card = h.shown() as Card;
+      h.supervisor.cardActions.act(card.id, "after-settings");
+      await settle();
+      await h.scheduler.settled();
+      await settle();
+      if (backAtOnce) {
+        expect(h.shown()?.id).toBe(card.id);
+        expect(h.supervisor.cards.putOffs.kept(card.id)).toBeUndefined();
+        return;
+      }
+      expect(h.shown()).toBeUndefined();
+      expect(h.rules.list()).toEqual([
+        expect.objectContaining({ card: card.id, cursor: expect.any(String) }),
+      ]);
+      h.tasks.close(h.settings.id, { status: "done", reason: "merged", actor: "captain" });
+      await h.scheduler.settled();
+      await settle();
+      expect(h.shown()?.id).toBe(card.id);
+    },
+  );
 
   it("does not close an answer task: its answer is only put off", async () => {
     const h = await crewmateWithQuestion(true);

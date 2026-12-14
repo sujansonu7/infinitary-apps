@@ -71,6 +71,7 @@ describe("GitHub names stay with the GitHub connection (INF-882)", () => {
     const mcp = mcpNames(names);
     const open = () =>
       new IntegrationsService({
+        projects: { of: () => null, named: () => undefined },
         bindings: [github(signIns), mcp],
         store,
       });
@@ -217,6 +218,7 @@ describe("IntegrationsService", () => {
     const dir = join(scratchDir("fm-integrations-"), "integrations");
     const open = () =>
       new IntegrationsService({
+        projects: { of: () => null, named: () => undefined },
         bindings: [github(signIns)],
         store: new IntegrationSettingsStore(dir),
       });
@@ -289,6 +291,7 @@ describe("IntegrationsService", () => {
     // INF-7716's plan, Part 1, "Work reaches a tag" with its tasks and tag fields.
     const dir = join(scratchDir("fm-integrations-"), "integrations");
     const service = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [mcpNames([{ id: "mcp-notes", name: "Notes" }])],
       store: new IntegrationSettingsStore(dir),
     });
@@ -409,6 +412,7 @@ describe("One owner for integration names (INF-946)", () => {
     const store = new IntegrationSettingsStore(dir);
     const service = () =>
       new IntegrationsService({
+        projects: { of: () => null, named: () => undefined },
         bindings,
         store,
       });
@@ -566,6 +570,7 @@ describe("One owner for integration names (INF-946)", () => {
     store.write({ "mcp-notes-2": { paused: true, off: ["add_note"] } });
     const names = (bindings: IntegrationBinding[]) =>
       new IntegrationsService({
+        projects: { of: () => null, named: () => undefined },
         bindings,
         store: new IntegrationSettingsStore(join(scratchDir("fm-integration-order-"), "i")),
       })
@@ -651,6 +656,7 @@ describe("per-action approval (INF-950)", () => {
     const present = vi.fn();
     const open = () =>
       new IntegrationsService({
+        projects: { of: () => null, named: () => undefined },
         bindings: [binding],
         store,
         asks: {
@@ -763,6 +769,7 @@ describe("per-action approval (INF-950)", () => {
     const f = fixture();
     const seen: (string | undefined)[] = [];
     const service: IntegrationsService = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       ...f.options,
       ruleChanged: () => {
         const ref = f.store.connections()["mcp-notes"]?.ref;
@@ -840,6 +847,7 @@ describe("per-action approval (INF-950)", () => {
     const f = fixture();
     const kept: IntegrationAsk[] = [];
     const service = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       ...f.options,
       asks: {
         ...f.asks,
@@ -888,6 +896,7 @@ describe("per-action approval (INF-950)", () => {
   it("refuses the first mate's held call when the app could not keep it, and runs nothing", async () => {
     const f = fixture();
     const service = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       ...f.options,
       asks: {
         ...f.asks,
@@ -974,6 +983,7 @@ describe("Allow for the rest of this task (INF-2993)", () => {
     const kept = new Map<string, IntegrationAsk>();
     const allowances = new Map<string, IntegrationAllowance[]>();
     const service = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [binding],
       store,
       asks: {
@@ -1246,6 +1256,7 @@ describe("off actions past an older build's count (INF-1407)", () => {
     };
     const open = () =>
       new IntegrationsService({
+        projects: { of: () => null, named: () => undefined },
         bindings: [binding],
         store,
       });
@@ -1370,6 +1381,7 @@ describe("a panel is one more caller (INF-2334 piece 1)", () => {
     const kept = new Map<string, IntegrationAsk>();
     const cards: string[] = [];
     const service = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [binding],
       store,
       asks: {
@@ -1541,6 +1553,7 @@ describe("the integrations list names each action's required inputs", () => {
       },
     };
     const service = new IntegrationsService({
+      projects: { of: () => null, named: () => undefined },
       bindings: [binding],
       store: new IntegrationSettingsStore(
         join(scratchDir("fm-integration-required-"), "integrations"),
@@ -1570,5 +1583,48 @@ describe("the integrations list names each action's required inputs", () => {
         },
       ]);
     }
+  });
+});
+
+// Use on (docs/integrations.md, "Use on") lives beside settings.json, which
+// an older build parses strictly, so a limit never touches that file.
+describe("the Use on file", () => {
+  it("reads none while missing, never wider while unreadable, and keeps settings.json apart", () => {
+    const store = new IntegrationSettingsStore(scratchDir("infinitary-use-on-file-"));
+    expect(store.readUseOn()).toEqual({});
+    store.write({ "mcp-notes": { name: "Notes", paused: true } });
+    const settings = readFileSync(join(store.root, "settings.json"));
+    store.writeUseOn({ "mcp-notes": ["p-acme", "p-api"] });
+    expect(store.readUseOn()).toEqual({ "mcp-notes": ["p-acme", "p-api"] });
+    expect(readFileSync(join(store.root, "settings.json")).equals(settings)).toBe(true);
+    expect(store.read()).toEqual({ "mcp-notes": { name: "Notes", paused: true } });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      // An entry that does not read is used on no project; every other entry keeps its limit.
+      writeFileSync(
+        join(store.root, "use-on.json"),
+        '{"mcp-notes":"p-acme","mcp-work":["p-api"],"mcp-x":[1]}',
+      );
+      expect(store.readUseOn()).toEqual({ "mcp-notes": [], "mcp-work": ["p-api"], "mcp-x": [] });
+      // A file that does not read at all reaches no project for anyone. It
+      // warns each time it turns unreadable after a read that worked, not on
+      // every read while it stays so.
+      for (const broken of ["{", "[]", "null", '"p-acme"']) {
+        writeFileSync(join(store.root, "use-on.json"), "{}");
+        expect(store.readUseOn()).toEqual({});
+        writeFileSync(join(store.root, "use-on.json"), broken);
+        expect(store.readUseOn()).toBe("unreadable");
+        expect(store.readUseOn()).toBe("unreadable");
+      }
+      expect(warn).toHaveBeenCalledTimes(5);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("Use on file could not be read"));
+      // An empty list, the closed limit written back, reads as itself without a warning.
+      writeFileSync(join(store.root, "use-on.json"), '{"mcp-notes":[]}');
+      expect(store.readUseOn()).toEqual({ "mcp-notes": [] });
+      expect(warn).toHaveBeenCalledTimes(5);
+    } finally {
+      warn.mockRestore();
+    }
+    expect(store.read()).toEqual({ "mcp-notes": { name: "Notes", paused: true } });
   });
 });

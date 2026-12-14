@@ -4438,6 +4438,8 @@
 "settingsAutomationTurnOnQuestion" = "打开这项自动化？";
 "settingsAutomationUpdateForTimes" = "此自动化每天运行多次，此版本的应用无法显示。请更新应用后再更改它。";
 "settingsAutomationUpdateHomeForTimes" = "在为自动化设置每天多个时间之前，请先更新你的大副所在的电脑上的 Infinitary。";
+"settingsAutomationUseOnWhen" = "正在等待：%1$@ 不用于此自动化的项目";
+"settingsAutomationUseOnWhenNoProject" = "正在等待：此自动化没有项目，要等 %1$@ 用于“所有项目”";
 "settingsAutomationVersion" = "版本 %1$@";
 "settingsAutomationWed" = "周三";
 "settingsAutomationWednesday" = "星期三";
@@ -5241,6 +5243,7 @@
 "settingsIntegrationsThroughCli" = "通过 GitHub CLI";
 "settingsIntegrationsTitle" = "集成";
 "settingsIntegrationsUnreachable" = "无法连接到它";
+"settingsIntegrationsUseOnUnread" = "无法读取此连接已保存的“用于”，因此在你再次保存“用于”之前，没有项目会使用它。";
 "settingsKeepHomeFailed" = "大副没能保留其中一个。请再试一次。";
 "settingsKeepHomeHere" = "保留这个";
 "settingsKeepHomeLabel" = "两个大副";
@@ -5674,6 +5677,10 @@
 "settingsProjectsFolderSave" = "保存";
 "settingsProjectsFolderUseDefault" = "使用默认";
 "settingsProjectsGroupNameDescription" = "你的项目会保留它的任务编号前缀 %1$@ 和历史。每个仓库保留自己的名称。";
+"settingsProjectsIntegrations" = "集成";
+"settingsProjectsIntegrationsDescription" = "此项目的工作可以访问的连接。在 设置 → 集成 中更改连接的“用于”。";
+"settingsProjectsIntegrationsLine" = "集成：%1$@";
+"settingsProjectsIntegrationsNone" = "没有。在 设置 → 集成 中设置连接的“用于”。";
 "settingsProjectsIntro" = "在这里添加项目或询问你的大副，打开一个项目即可更改它的工作方式。每一行只显示与新项目不同的设置；新项目默认在项目托管处以拉取请求提交、合并前等你确认、使用默认把关，并在自动选择的电脑上运行。";
 "settingsProjectsLabel" = "项目";
 "settingsProjectsMoveChoose" = "选择项目";

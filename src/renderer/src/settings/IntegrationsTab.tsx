@@ -28,10 +28,20 @@ import {
   MCP_SIGN_IN_PICKS,
   NOTICE_ACCEPTED,
 } from "@shared/integrations";
+import { takesUseOn } from "@shared/integrationUseOn";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
 import { type FormEvent, Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useCopyCode } from "../accounts/CopyCode";
+import {
+  choicesForUseOn,
+  menuItemForUseOn,
+  savingUseOn,
+  UseOnPanel,
+  type UseOnProject,
+  UseOnTag,
+  useUseOnProjects,
+} from "../accounts/UseOnPanel";
 import { useShellStore } from "../app/store";
 import { Badge, Button, Input, RowMenu, StatusDot, type StatusDotTone, Switch } from "../design";
 import { focusWithRing } from "../design/focus";
@@ -67,6 +77,7 @@ import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from 
 import { McpCommandEditor } from "./McpCommandEditor";
 import { OutsideDataRow } from "./OutsideDataRow";
 import { PrivateSitesSection } from "./PrivateSitesSection";
+import { integrationUseOnUnread } from "./projectIntegrationsWords";
 import { SlackSetup } from "./SlackSetup";
 import {
   LABEL_GAP,
@@ -131,6 +142,9 @@ export function IntegrationsTab() {
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; trigger: HTMLButtonElement } | null>(null);
+  // The row whose Use on picker is open under it (docs/integrations.md, "Use on").
+  const [useOnOpen, setUseOnOpen] = useState<string | null>(null);
+  const useOnProjects = useUseOnProjects();
   const [starting, setStarting] = useState(false);
   const [adding, setAdding] = useState(false);
   const addChip = useRef<HTMLButtonElement>(null);
@@ -655,6 +669,10 @@ export function IntegrationsTab() {
                 }
                 onCheck={() => change(() => window.infinitary.integrations.check(integration.id))}
                 onPause={(paused) => configure(integration.id, { paused })}
+                useOnProjects={useOnProjects}
+                onUseOn={
+                  takesUseOn(integration.kind) ? () => setUseOnOpen(integration.id) : undefined
+                }
                 onRemove={() => change(() => window.infinitary.integrations.remove(integration.id))}
               />
               {forge && (
@@ -690,6 +708,24 @@ export function IntegrationsTab() {
                 >
                   {googleReturn.cleared}
                 </p>
+              )}
+              {useOnOpen === integration.id && takesUseOn(integration.kind) && (
+                <div className="fm-integrations-use-on" data-integration-use-on={integration.id}>
+                  <UseOnPanel
+                    account={integration.name}
+                    useOn={integration.useOn}
+                    framed
+                    offer={{
+                      projects: choicesForUseOn(useOnProjects, integration.useOn),
+                      onSave: savingUseOn(
+                        (projects) =>
+                          window.infinitary.integrations.setUseOn(integration.id, projects),
+                        () => window.infinitary.integrations.list().then(setView),
+                      ),
+                    }}
+                    onClose={() => setUseOnOpen(null)}
+                  />
+                </div>
               )}
               {open === integration.id &&
                 editing?.id === integration.id &&
@@ -1131,6 +1167,8 @@ function IntegrationRow({
   onPause,
   onRemove,
   onEditCommand,
+  useOnProjects,
+  onUseOn,
 }: {
   integration: IntegrationView;
   /** Google's client state, which outranks the row's health, and its one next step. */
@@ -1148,6 +1186,10 @@ function IntegrationRow({
   onPause: (paused: boolean) => void;
   onRemove: () => void;
   onEditCommand?: ((trigger: HTMLButtonElement) => void) | undefined;
+  /** The projects Use on names, for the quiet tag on a limited row. */
+  useOnProjects: readonly UseOnProject[];
+  /** Opens the Use on picker; absent on a row where projects live, which takes none. */
+  onUseOn?: (() => void) | undefined;
 }) {
   const row = integrationRowView(integration, way);
   const menu = useRef<HTMLSpanElement>(null);
@@ -1227,6 +1269,13 @@ function IntegrationRow({
         ) : (
           <Badge tone="ok">{row.badge}</Badge>
         )}
+        {onUseOn && (
+          <UseOnTag
+            useOn={integration.useOn}
+            projects={useOnProjects}
+            unread={integrationUseOnUnread(integration.useOn)}
+          />
+        )}
         <span className="fm-forges-sub">{integrationRowSub(integration, way)}</span>
       </span>
       <span className="fm-forges-action">
@@ -1274,6 +1323,8 @@ function IntegrationRow({
               detail: m.settingsIntegrationsPauseDetail(),
               onSelect: () => onPause(!integration.paused),
             },
+            // Where it is used, an account's same item (docs/integrations.md, "Use on").
+            ...(onUseOn ? [menuItemForUseOn(integration.useOn, onUseOn)] : []),
             { separator: true },
             ...(integration.kind === "mcp" && integration.signIn
               ? [{ id: "sign-in", label: m.settingsIntegrationsSignInAgain(), onSelect: onSignIn }]

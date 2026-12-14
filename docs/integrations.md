@@ -18,6 +18,7 @@ An older build reads at most 64 off actions in one entry and reads every saved s
 A connection that has had more off actions keeps its whole off list in the same store's `actions-off.json`, written before `settings.json`, which keeps its first 64; the store reads an action as off when either file has it off, and only while `settings.json` still has the connection.
 No sign-in is kept there: a kind's sign-in stays with its own owner, and a key it signs in with is kept apart ("Keys").
 Which connection each id stands for is the same store's `connections.json` ("Which connection").
+Which projects each connection is used on is the same store's `use-on.json` ("Use on").
 The wire shape Settings draws and the first mate reads is `src/shared/integrations.ts`.
 
 ## Which connection
@@ -45,6 +46,54 @@ The renamed row takes its kind's name after the old one when the holder is anoth
 Only the name changes: ids, references, paused state, disabled actions, keys, event rules and kept requests stay attached to the same connection.
 A lookup by reference reaches only that connection, and a reference whose connection was removed or replaced is refused, never looked up again as a name.
 Anything else is a name or an id, and reaches a row only when exactly one row answers to it; otherwise it is refused with the candidates and their references.
+
+## Use on
+
+A connection has the Use on an account has: All projects, the default, or Selected projects, a list of project ids (`useOnSchema`, `usedOn` and `savedUseOn` in `src/shared/accountUseOn.ts`; `docs/subscriptions-tab.md`, "Use on").
+The rule is one sentence, applied at the one door: a caller reaches a connection only while it is on All projects or lists the caller's project, and a caller with no project reaches only a connection on All projects.
+A task's project is the one on its record, and a rule's is the project it names, but a hold's, a start gate's and a put-off's rule follows its task's project, since it is about that task (`Scheduler.ruleProject`); the first mate's own calls and a panel belong to no project (`projects` in `IntegrationsServiceOptions`, given by `homeIntegrations.ts`).
+Every service is built with `projects`, so none reaches every connection by leaving them out, and a task whose project the host cannot tell belongs to no project.
+The check lives in `src/core/integrations/useOnReach.ts`, which the service asks on every path.
+Google and every MCP server, Slack included, take it (`takesUseOn`, `src/shared/integrationUseOn.ts`).
+GitHub, GitLab, GitHub Enterprise and Bitbucket do not: a project uses the sign-in of where it lives, and git reaches that host's sign-in from any project (`docs/forge.md`), so a limit on the row would promise what the app does not hold.
+The inbox does not either: it is the app's own, and its box in Settings has no menu to limit it from, so it stays on All projects, and a Use on file that cannot be read never closes it.
+`READER_REFUSED_KINDS` (`readerReach.ts`) lists the forge kinds on its own, and a test holds it equal to them and holds that only they and the inbox take no Use on.
+Personal and work connections are two rows of a kind that connects many times, such as two Slack workspaces, each with its own Use on, so each project reaches its own and nothing is switched by hand.
+
+Use on is a limit, not a grant.
+It changes no action's rule and ends no saved yes: an Always allow, a place's Always allow here and a task's yes stay as they are, cannot be reached from a project left out, and work again once the project is added back.
+Only the captain sets it, from the row's menu ("Settings -> Integrations"), through `inf:integrations:use-on` (`IntegrationsService.setUseOn`), which refuses a kind that takes none and an empty list; null puts the connection back on All projects.
+The first mate cannot: its catalog line `integration-use-on` stays with the captain (`tier: "yours"`), since a wider Use on carries every Always allowed action into more projects and would give the first mate reach of its own granting.
+A panel's request for it is refused as the captain's consent (`src/shared/panelChanges.ts`).
+
+`use-on.json` beside `settings.json`, 0600 and written whole, holds one entry per integration id; an id with no entry is on All projects.
+It is a file of its own because an older build reads `settings.json` strictly and would read every saved setting as the defaults past a field it does not know (`docs/saved-data-compatibility.md`, "Use on for integrations").
+It is keyed by the id, the slot, as Paused and the name are, never by the connection's reference, so a limit never widens by itself: a limited Google row signed in again as another account keeps its limit, and the row shows it.
+Removing the connection through the service forgets its entry, so a later connection under the same id starts on All projects; an entry for an id no row lists now stays, so a connection signed out for a while comes back under its limit.
+A limit never widens by itself, so what cannot be read reaches less, never more, with one warning each time the file turns unreadable, not one on every read while it stays so.
+Each entry reads on its own: one that does not read is used on no project, and every other keeps its limit.
+A file that is there but cannot be read at all leaves every connection that takes Use on used on no project.
+Either way the row shows it, an empty `useOn` drawn as used on 0 projects, whose tag says on rest that its saved Use on could not be read (`integrationUseOnUnread`), and it reaches no caller until the captain saves its Use on again.
+The first save after that writes a new file in which every other connection the app knows, from its saved references (`connections.json`) and from the rows listed now, stays used on no project until its own save.
+It keeps the file it could not read beside it whole, as `use-on.unreadable.json`, or past one kept earlier as the first free `use-on.unreadable-2.json`, `use-on.unreadable-3.json` and on, so none is written over.
+Removing a connection while the file cannot be read leaves the file as it is.
+A project removed since a connection named it never matches, and the picker drops it at the next Save; an archived one stays listed so it can be unticked (`choicesForUseOn`).
+
+Every path a call takes passes the check:
+
+- `checked`, which every call, show and row asked ahead passes, refuses a caller out of reach before anything is prepared, kept or sent, with no card and no audit row, as it refuses a paused integration.
+  No card is raised, since a card that offered Always allow across the limit would turn the limit into a click.
+- The captain's click on a kept ask checks again (`sendTaken`), so a Use on narrowed after the ask was kept refuses it on the click, and so does a call a decision model placed inside a job (`insideJob`).
+- A crewmate's list and a reader's (`forTask`, `forReader`) hold only the connections its task's project may reach, and a show of another is refused.
+- The first mate's roster and show still name a limited connection, with the keys of the projects it is used on (`useOn`), and its roster line says so, as `Work Slack (signed in as …, used only on ACME, API)`, so it sends that work to a task in one of them.
+- A panel's list leaves out a connection it cannot reach, and a call, show or look on one is refused as the app's own refusal (`IntegrationRefusal`), which is not counted as a failed read.
+- An Automation rule listens only while its project is one the connection is used on (`docs/automation.md`, "Events").
+  A hold's, a start gate's and a put-off's rule reads its task's project, and a hold or a start gate on a connection its task's project is left out of is refused when it is asked for, saying where the connection is used, since nothing would ever watch for it (`useOnRuleRefusal`).
+
+Each refusal says what passes and that only the captain changes it, in English, since a model or a panel's code reads it (`useOnTaskRefusal`, `useOnFirstMateRefusal` and `useOnPanelRefusal` in `src/shared/integrationUseOn.ts`).
+A crewmate's names its task's project and the connections that project may use; the first mate's names the projects the connection is used on and says to reach it through a task in one of them.
+The integrations view carries `useOn` on a limited row, an empty one on a row whose saved limit could not be read, and nothing on one on All projects (`src/shared/integrations.ts`; `src/shared/contract-changes/integration-use-on.md`).
+A crewmate's or a reader's refusal for a name that answers to no row, or to more than one, names only the connections its project may use, and a name two rows answer to reaches the one its project may use when only one is.
 
 ## What an integration can tell
 
@@ -604,6 +653,12 @@ The inbox has no replies to a sender, attachments, voice, phone or network door,
 
 The tab sits between Automation and Devices (`IntegrationsTab.tsx`; design skill `components/integrations/IntegrationRow`), and opens from command search as Open Integrations (`settings.integrations`).
 Each row shows its health dot, its name, who it is signed in as or what it runs, and how many actions are on; its chevron opens its actions, each with what it does, its rule and a switch, then what it can tell, and its menu checks it now, pauses or resumes it, offers Edit command for local MCP servers, or signs out and removes it.
+On a row that takes Use on ("Use on"), the menu's settings group offers Use on after Paused, saying what it is set to, All projects or a count such as 2 projects, as an account's does (`menuItemForUseOn`).
+It opens the shared projects picker in place under the row, under the legend "Use Work Slack on" naming the row (`accounts/UseOnPanel.tsx` around `settings/ProjectsPicker.tsx`; `docs/subscriptions-tab.md`, "Use on"), and a limited row shows the quiet tag such as "2 projects" beside its badge, whose rest label names the projects (`UseOnTag`).
+A GitHub, GitLab, GitHub Enterprise or Bitbucket row has no Use on item, and a connection added later starts on All projects with nothing asked.
+The inbox's box has no menu, and the inbox takes no Use on, so it stays on All projects.
+A project's page lists, under its Accounts row, an Integrations row naming the connections its work may reach, read only, once any connection is limited (`settings/ProjectIntegrations.tsx`); when it may reach none, it says to set a connection's Use on here.
+The phone's project page words the same line, as Integrations: Work Slack and Notion, from the same `projectIntegrationNames`, once its page is handed the connections (`projectsPage`'s `integrations`); the phone apps do not hand them yet, so until they do the phone shows its Accounts line alone.
 The chips at the foot connect a kind not yet connected; for GitHub that starts the device flow and shows the code in the tab.
 Where GitHub CLI is on this computer, one line under that code, and under the GitHub Enterprise key form, offers "Use GitHub CLI" for an organization that blocks apps like Infinitary.
 For Google it shows the setup in the same place while no client of the person's is kept or Google refused the kept one ("Google"), and otherwise Google's notice ("Google's notice"), whose accept opens Google's page in the browser (`inf:integrations:sign-in`); an aside then says to finish there, with Open the page again and Cancel (`inf:integrations:sign-in-cancel`); the new row opens once the browser is back, and a sign-in that did not finish says why in the tab.
@@ -623,7 +678,9 @@ The first mate's context block carries one `integrations` line naming each conne
 An action at Asks you needs its `reason`; the app keeps the call and raises its own card, and the first mate emits no card of its own and hears the outcome once as `write-answered` ("The rules").
 That card, or a change or send that ran, counts as what its turn did for answer delivery (`docs/task-capture.md`, "Answer delivery").
 Their words never change with what is connected, so a seat never starts over when an integration comes or goes.
+Its own calls belong to no project, so it reaches only connections on All projects: its line and roster still name a limited connection and the projects it is used on, and a call on one is refused, saying to reach it through a task in one of them ("Use on").
 It changes them through `app_change` in the area `integrations`, the same channels the tab writes: `integration-add` hands the captain to the tab for GitHub, GitLab, GitHub Enterprise or Google, with an optional host for either server kind (a sign-in is the captain's to make), refusing a kind this build cannot sign in to, `integration-add` with kind `mcp` hands the captain the MCP form filled in for a server that asks for a sign-in, or the Slack setup for Slack's address ("Slack"), `integration-add-mcp` adds an MCP server the captain named, `integration-remove` needs the captain's own words, and `integration-settings`, `integration-check` and `integration-add-mcp` are asked actions.
+`integration-use-on` stays with the captain, so asked to change where a connection is used, the first mate says where Use on is in Settings ("Use on").
 On the captain’s explicit request, `integration-settings` accepts `changes.runs` alone for a local MCP server: the first mate supplies only the new program and arguments, and the app keeps the saved keys.
 
 ## How a crewmate reaches them
@@ -632,6 +689,7 @@ A crewmate runs `infinitary-integrations-axi` on its task channel (`docs/axi-com
 An unsafe data reader has no shell, so it reaches them through its two typed tools instead ("A reader's integrations").
 Its instructions carry one line for it (`CREWMATE_INTEGRATIONS_LINE`, `src/core/integrations/commandWords.ts`).
 A task on this Mac is granted the command whenever the host has a command process.
+Its list holds only the connections its task's project may reach, and a call, a show or a row asked ahead on another is refused before anything is kept, naming the connections the project may use; its rules, cards, Allow for this task and asking ahead are otherwise unchanged ("Use on").
 
 ## Asking ahead
 
@@ -659,6 +717,7 @@ An ask kept ahead carries its action's signature under `ahead` and none at the t
 A crewmate on a computer that runs work (`docs/helper.md`) runs the same command in its shell there, and reaches this Mac's integrations: the integrations and their sign-ins stay here, and nothing of a sign-in goes to that computer.
 That computer's task channel carries the command (`ComputerBrowsers`, `src/core/helper/browsers.ts`), and each list, show and call is asked of this Mac (`inf:work:integrations` for list and show, `inf:work:use-integration` for a call, `inf:work:ask-integrations-ahead` for an ask ahead, sent only to a home that lists `integrations-ask-ahead`; `integrationsAskedOfHome`, `src/core/helper/integrationsThere.ts`, which `SessionHost` gives each task).
 This Mac answers it through `IntegrationsService.forTask` under the same rules as for a task here, so each call follows this Mac's saved approval rule, and an action at Asks you is kept and presented here.
+The task's project's Use on holds there as here, since this Mac answers every list, show, call and ask ahead, and the device protocol carries nothing new for it ("Use on").
 A call is a change in the conversation's ledger (`docs/helper.md`, "Holding a conversation"): one asked again after a drop is answered from what this Mac kept, and one this Mac began without a kept answer is never run again.
 A command waiting on this Mac answers before its command process is stopped, and a call not yet sent when it stops is never sent later.
 
@@ -688,6 +747,7 @@ Meanwhile the panel's status mark says so, and its details hold a line for each 
 Always allow takes the line away, and the panel's next call runs, or, as Always allow here, its next call in the same place; Only this time runs the kept call once and leaves Asks you.
 A call or event look of the captain's own panel that fails for another reason is counted toward its reads that keep failing (`docs/personal-panels.md`, "Reads that keep failing").
 A panel the captain added from elsewhere has no background code, so it reaches its integrations from its drawing, and its consent card lists each connection it names with its actions, events and why; an update that names more asks again, as any other wider grant does.
+A panel belongs to no project, since its projects say only where it is shown, so it reaches only connections on All projects: its list leaves out a limited one, and a call, show or look on it is refused in one sentence naming Use on, as the app's own refusal, never counted toward its reads that keep failing ("Use on").
 A panel's calls spend no task's or seat's allowance: GitHub's go through the gateway's `readAsPanel` and `writeAsPanel` under the same shape checks and caps.
 An action that saves a file into a task's hand-over folder is refused to a panel, as it is to the first mate.
 For each event a panel names, the app looks on the event's own cadence (`PanelEvents`, `src/core/personal/panelEvents.ts`), writes what arrived since the last look to the panel's store key `integrations:<connection>/<event>` (`panelEventKey`) and hands the same items to its background code; the drawing's `on` reads that key.
@@ -746,6 +806,11 @@ Its own-client tests set up the person's own Google client by keys in developmen
 `src/core/integrations/savedOutsideData.test.ts` reads Gmail through the stand-in into a crewmate's and the first mate's saved conversations, Pi's and the Claude client's, and has a note take its place after 30 days, on a delete or when Google is removed, a working conversation's once it pauses, with a rule's run and its waiting message (INF-952).
 `src/core/forge/providers/github/workflowRunEvents.test.ts` drives a rule on GitHub's run events through the real Scheduler, integrations service, binding and gateway against a stand-in GitHub that answers with this project's verify runs: a red run is told once at its first failed job with its facts and the newest passing version, a run from before the rule, another workflow, another branch, a passing run and a fork's are not, a finished run is told once it ends while an older one still going holds the cursor, a rule with no repository is refused, and looks spend none of the first mate's allowance.
 `src/core/orchestrator/schedulerEvents.test.ts` fires Automation from the stand-in's events, and `tests/e2e/automation-events.spec.ts` saves an event rule by keys and reads the one first mate turn three items make.
+`src/shared/integrationUseOn.test.ts` holds which kinds take Use on and the refusals' words; `src/core/integrations/service.useOn.test.ts` holds Use on at the door ("Use on"): a task in a listed project calls while one in another is refused before anything is prepared, with no ask kept and no audit row, a crewmate's and a reader's list leave the connection out and a show refuses it, the first mate is refused on a limited row and runs on one on All projects while its roster carries the projects' keys, a panel is refused without a failed read, a row asked ahead, a kept ask's click after a narrowing and a call placed inside a job are refused, `setUseOn` saves, refuses an empty list and a forge kind and is forgotten on removal, a limit survives a sign-in as another account, an unreadable file leaves every row that takes Use on used on no project and warns once while it stays so, a save then keeps each unreadable file aside under a name of its own and leaves a signed-out connection used on no project, `settings.json` is byte for byte the same after a Use on write, and no saved yes changes with it.
+`schedulerEvents.test.ts` also has a rule left out of its connection's Use on, or with no project, wait without looking and spend none of a shared event's budget, then look again from its kept place once Use on lists its project.
+`src/renderer/src/settings/projectIntegrationsWords.test.ts` holds the project page's Integrations row and a left-out rule's waiting line, for a rule with a project and one with none, and `src/renderer/src/settings/phonePages.test.ts` holds the same words on the phone's project page and rule page.
+`tests/browser/integration-use-on-keys.test.tsx` opens a row's Use on from its menu by keys, closes it with Escape unsaved, has a Save refused and kept open with its words, saves, sees the focus back on the menu button and the row's tag, and finds no Use on on GitHub's row.
+No journey covers Use on yet.
 
 The Calendar cases in `googleIntegration.test.ts` exercise all six actions, single-consent access to both MCP servers, exact once-only write asks that tell no guest unless asked, a replaced guest list sent as the guests added and removed, disabled and invalid calls, unknown write outcomes, renewal, rate backoff, changes read by when they changed across every page, cancellation never told, calendar selection, and a cursor from before Calendar's MCP server starting again, against the stand-in Calendar MCP server over `tests/helpers/calendarStandIn.ts` through the same local Google sign-in.
 The Calendar journey in `integrations-google.spec.ts` opens the single row by keyboard, reads the action rules, saves a selected-calendar rule by keyboard, and observes only that calendar's later revision in the first mate's turn; its own-client journey has Google refuse an unmarked client and then a service turned off, reads each line on the row, and opens each line's Google Cloud page by keys.

@@ -1,6 +1,7 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import { USE_ON_MAX, type UseOn, useOnSchema } from "@shared/accountUseOn";
 import {
   forgePlaceViewSchema,
   integrationNameSchema,
@@ -18,7 +19,8 @@ import { z } from "zod";
  * its own owner. `IntegrationsService` is its one writer.
  * Name-repair explanations and off actions past an older build's count live
  * separately: older builds strictly parse settings.json, so adding a field
- * there, or a longer off list, would lose every saved setting.
+ * there, or a longer off list, would lose every saved setting. So does Use
+ * on (docs/integrations.md, "Use on"), in use-on.json.
  */
 
 const SETTINGS_FILE = "settings.json";
@@ -29,6 +31,9 @@ const COMMAND_RECOVERY_FILE = "command-recovery.json";
 const PLACES_FILE = "place-approvals.json";
 const PLACE_KEEPS_FILE = "place-keeps.json";
 const CHOSEN_ASKS_FILE = "chosen-asks.json";
+const USE_ON_FILE = "use-on.json";
+/** Where a Use on file that could not be read is kept aside; a later one takes `-2`, `-3` and on. */
+const USE_ON_UNREADABLE_STEM = "use-on.unreadable";
 
 /**
  * One Always choice the app sent to a place's question for the captain
@@ -81,6 +86,8 @@ export type IntegrationSettings = z.infer<typeof entrySchema> & {
 const idSchema = z.string().min(1).max(48);
 const fileSchema = z.record(idSchema, entrySchema);
 const moreOffSchema = z.record(idSchema, z.array(actionNameSchema));
+// An empty list is used on no project: what an entry that could not be read is kept as.
+const savedUseOnSchema = z.array(useOnSchema.element).max(USE_ON_MAX);
 const repairsSchema = z.record(
   idSchema,
   z.strictObject({
@@ -111,6 +118,9 @@ const commandRecoverySchema = z.record(
 type CommandRecovery = z.infer<typeof commandRecoverySchema>;
 
 export class IntegrationSettingsStore {
+  /** Whether the Use on file read last could not be read, so the warning says so once a change. */
+  private useOnUnread = false;
+
   constructor(readonly root: string) {}
 
   /** Every integration's settings; an unreadable file reads as none, with a warning. */
@@ -370,6 +380,66 @@ export class IntegrationSettingsStore {
 
   writeChosenAsks(value: Record<string, string[]>): void {
     this.writeFile(CHOSEN_ASKS_FILE, value);
+  }
+
+  /**
+   * Each connection's Use on by integration id (docs/integrations.md, "Use
+   * on"): the slot, as its name and pause are, so a limit stays on the row
+   * when it is signed in again as another account and never widens by
+   * itself. An id absent is All projects; a missing file holds none. Each
+   * entry reads on its own, and one that does not is used on no project;
+   * a file there that cannot be read at all is `unreadable`, so every
+   * connection that takes Use on reaches no caller. Either warns, once
+   * each time the file turns unreadable, not on every read while it stays so.
+   */
+  readUseOn(): Record<string, UseOn> | "unreadable" {
+    const { limits, unread } = this.readUseOnFile();
+    if (unread && !this.useOnUnread)
+      console.warn(
+        "[integrations] the Use on file could not be read; what it held reaches no project until the captain saves Use on again",
+      );
+    this.useOnUnread = unread;
+    return limits;
+  }
+
+  /**
+   * Write whole; a file holding what could not be read is kept aside whole
+   * first, never written over: `use-on.unreadable.json`, or past one kept
+   * earlier the first free `use-on.unreadable-2.json`, `-3` and on.
+   */
+  writeUseOn(value: Record<string, UseOn>): void {
+    if (this.readUseOnFile().unread)
+      renameSync(join(this.root, USE_ON_FILE), join(this.root, this.asideForUseOn()));
+    this.writeFile(USE_ON_FILE, value);
+  }
+
+  /** The first name for an unreadable Use on file that no earlier one kept aside holds. */
+  private asideForUseOn(): string {
+    for (let count = 1; ; count += 1) {
+      const name = `${USE_ON_UNREADABLE_STEM}${count === 1 ? "" : `-${count}`}.json`;
+      if (!existsSync(join(this.root, name))) return name;
+    }
+  }
+
+  private readUseOnFile(): { limits: Record<string, UseOn> | "unreadable"; unread: boolean } {
+    let value: unknown;
+    try {
+      value = JSON.parse(readFileSync(join(this.root, USE_ON_FILE), "utf8"));
+    } catch (error) {
+      const missing = error instanceof Error && "code" in error && error.code === "ENOENT";
+      return missing ? { limits: {}, unread: false } : { limits: "unreadable", unread: true };
+    }
+    if (typeof value !== "object" || value === null || Array.isArray(value))
+      return { limits: "unreadable", unread: true };
+    let unread = false;
+    const limits = Object.fromEntries(
+      Object.entries(value).map(([id, entry]) => {
+        const parsed = savedUseOnSchema.safeParse(entry);
+        if (!parsed.success) unread = true;
+        return [id, parsed.success ? parsed.data : []];
+      }),
+    );
+    return { limits, unread };
   }
 
   /** Write whole, never readable by anyone else even mid-write. */

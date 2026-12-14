@@ -4438,6 +4438,8 @@
 "settingsAutomationTurnOnQuestion" = "Ativar esta automação?";
 "settingsAutomationUpdateForTimes" = "Esta automação roda várias vezes ao dia, o que esta versão do app não consegue mostrar. Atualize o app para alterá-la.";
 "settingsAutomationUpdateHomeForTimes" = "Atualize o Infinitary no computador onde seu imediato mora antes de dar a uma automação vários horários por dia.";
+"settingsAutomationUseOnWhen" = "Aguardando: o projeto desta automação não usa %1$@";
+"settingsAutomationUseOnWhenNoProject" = "Aguardando: esta automação não tem projeto, então espera até %1$@ ser usado em “Todos os projetos”";
 "settingsAutomationVersion" = "versão %1$@";
 "settingsAutomationWed" = "Qua";
 "settingsAutomationWednesday" = "Quarta-feira";
@@ -5241,6 +5243,7 @@
 "settingsIntegrationsThroughCli" = "pelo GitHub CLI";
 "settingsIntegrationsTitle" = "Integrações";
 "settingsIntegrationsUnreachable" = "não foi possível contatar";
+"settingsIntegrationsUseOnUnread" = "Não foi possível ler o “Usar em” salvo desta conexão, então nenhum projeto a usa até você salvar o “Usar em” de novo.";
 "settingsKeepHomeFailed" = "Seu imediato não conseguiu manter um. Tente de novo.";
 "settingsKeepHomeHere" = "Manter este";
 "settingsKeepHomeLabel" = "Dois imediatos";
@@ -5674,6 +5677,10 @@
 "settingsProjectsFolderSave" = "Salvar";
 "settingsProjectsFolderUseDefault" = "Usar a padrão";
 "settingsProjectsGroupNameDescription" = "Seu projeto mantém a chave %1$@ e o histórico. Cada repositório mantém o próprio nome.";
+"settingsProjectsIntegrations" = "Integrações";
+"settingsProjectsIntegrationsDescription" = "As conexões que o trabalho deste projeto pode alcançar. Mude o “Usar em” de uma conexão em Ajustes → Integrações.";
+"settingsProjectsIntegrationsLine" = "Integrações: %1$@";
+"settingsProjectsIntegrationsNone" = "Nenhuma. Defina o “Usar em” de uma conexão em Ajustes → Integrações.";
 "settingsProjectsIntro" = "Adicione um projeto aqui ou peça ao seu imediato, e abra um para mudar como ele funciona. Uma linha mostra só o que está diferente de um projeto novo, que é oferecido como solicitações de pull onde fica, espera sua palavra antes de mesclar, usa o cuidado Padrão e roda em um computador escolhido automaticamente.";
 "settingsProjectsLabel" = "Projetos";
 "settingsProjectsMoveChoose" = "Escolha um projeto";

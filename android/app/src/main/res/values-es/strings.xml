@@ -5400,6 +5400,8 @@
     <string name="settingsAutomationTurnOnQuestion">¿Activar esta automatización?</string>
     <string name="settingsAutomationUpdateForTimes">Esta automatización se ejecuta varias veces al día, algo que esta versión de la app no puede mostrar. Actualiza la app para cambiarla.</string>
     <string name="settingsAutomationUpdateHomeForTimes">Actualiza Infinitary en la computadora donde vive tu primer oficial antes de dar a una automatización varias horas al día.</string>
+    <string name="settingsAutomationUseOnWhen">Esperando: %1$s no se usa en el proyecto de esta automatización</string>
+    <string name="settingsAutomationUseOnWhenNoProject">Esperando: esta automatización no tiene proyecto, así que espera hasta que %1$s se use en «Todos los proyectos»</string>
     <string name="settingsAutomationVersion">versión %1$s</string>
     <string name="settingsAutomationWed">Mié</string>
     <string name="settingsAutomationWednesday">Miércoles</string>
@@ -6283,6 +6285,7 @@
     <string name="settingsIntegrationsThroughCli">a través de GitHub CLI</string>
     <string name="settingsIntegrationsTitle">Integraciones</string>
     <string name="settingsIntegrationsUnreachable">no se pudo contactar</string>
+    <string name="settingsIntegrationsUseOnUnread">No se pudo leer el «Usar en» guardado de esta conexión, así que ningún proyecto la usa hasta que vuelvas a guardar su «Usar en».</string>
     <string name="settingsKeepHomeFailed">Tu primer oficial no pudo conservar ninguno. Inténtalo de nuevo.</string>
     <string name="settingsKeepHomeHere">Conservar este</string>
     <string name="settingsKeepHomeLabel">Dos primeros oficiales</string>
@@ -6756,6 +6759,10 @@
     <string name="settingsProjectsFolderSave">Guardar</string>
     <string name="settingsProjectsFolderUseDefault">Usar la predeterminada</string>
     <string name="settingsProjectsGroupNameDescription">Tu proyecto mantiene su clave %1$s y su historial. Cada repositorio mantiene su propio nombre.</string>
+    <string name="settingsProjectsIntegrations">Integraciones</string>
+    <string name="settingsProjectsIntegrationsDescription">Las conexiones a las que puede llegar el trabajo de este proyecto. Cambia el «Usar en» de una conexión en Configuración → Integraciones.</string>
+    <string name="settingsProjectsIntegrationsLine">Integraciones: %1$s</string>
+    <string name="settingsProjectsIntegrationsNone">Ninguna. Ajusta el «Usar en» de una conexión en Configuración → Integraciones.</string>
     <string name="settingsProjectsIntro">Agrega un proyecto aquí o pídeselo a tu primer oficial, y abre uno para cambiar cómo funciona. Una fila solo indica lo que difiere de un proyecto nuevo, que se ofrece como solicitudes de incorporación de cambios donde se aloja, espera tu palabra antes de fusionar, usa el cuidado Predeterminado y se ejecuta en una computadora elegida automáticamente.</string>
     <string name="settingsProjectsLabel">Proyectos</string>
     <string name="settingsProjectsMoveChoose">Elige un proyecto</string>

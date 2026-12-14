@@ -153,6 +153,7 @@ export async function googleWorld(
     },
   });
   integrations = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [
       binding,
       ...(withMcp

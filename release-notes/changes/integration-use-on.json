@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "integration-use-on",
+      "kind": "feature",
+      "title": "Choose which projects each connection is used on",
+      "body": "The Google row and each MCP server row in Settings → Integrations, Slack included, now have Use on in their menu: All projects, the default, or Selected projects. Work in a project reaches only the connections on All projects or that list it, so with a personal and a work Slack, or two MCP servers, each project reaches only its own. Your first mate's own calls, a panel and an automation with no project reach only connections on All projects. A limited connection shows how many projects it is used on, and a project's page lists the connections its work may reach.",
+      "area": "settings",
+      "picture": {
+        "dark": "integration-use-on-dark.webp",
+        "light": "integration-use-on-light.webp",
+        "alt": "The Integrations tab with a second Slack connection tagged 1 project and its Use on checklist open under the row, Selected projects chosen and one project ticked"
+      },
+      "docsSite": [
+        "integrations",
+        "projects"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

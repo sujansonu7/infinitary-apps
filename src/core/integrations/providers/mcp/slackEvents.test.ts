@@ -85,6 +85,7 @@ async function slackEvents() {
     slackReach: slack.url,
   });
   const integrations = new IntegrationsService({
+    projects: { of: () => null, named: () => undefined },
     bindings: [binding],
     store: new IntegrationSettingsStore(join(root, "integrations")),
   });

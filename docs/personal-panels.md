@@ -427,7 +427,7 @@ The phone draws the same mark with the same details as a popover (`docs/ios.md`,
 ## Reads that keep failing
 
 The app counts the reads of the captain's own live panels that it sees fail itself, one row per read, kept in memory (`PanelReadFailures`, `src/core/personal/panelReadFailures.ts`; the panels service's side is `PanelReadCounting`): a background job of the panel's own whose run threw, an integration action it called whose answer was refused or whose connection could not get ready, and an integration event the app looked for on its behalf and could not read.
-A call waiting on the captain's approval or declined, a paused or switched-off integration, an app refusal such as an undeclared action, and paused or stopped background work are never failures: each has its own section.
+A call waiting on the captain's approval or declined, a paused or switched-off integration, an app refusal such as an undeclared action or a connection whose Use on leaves panels out, and paused or stopped background work are never failures: each has its own section.
 Whether a panel's numbers look old is never judged: the count reads only what failed.
 A panel added from elsewhere, a runbook's panel and a draft are their makers' to fix and are not counted.
 
@@ -464,6 +464,7 @@ A panel inside a runbook, a folder its `runbook.json` lists under `panels`, carr
 Its card views (`cards/<view>.tsx`) are checked and pinned with its panel when it is added, and a card, button or command its manifest names that the folder does not have refuses the whole folder.
 The capability keys are the grant it asks for and the consent card words: `reads` (the app's own reads, `PANEL_READ_NAMES`), `sql` (published views, by their exact versioned names: `v_usage_v1`), `integrations` (each connection it uses, with its actions, events and why, listed on the card), `storage` (a byte cap under the store's own), `moves` (it queues, starts and drops the captain's tasks on the captain's click or key, in a line of its own on the card), and `actions` (the settings it may change by their action catalog names, each while the captain's click or key is in the panel, each on a line of its own on the card; `docs/ui-plugins.md`, "Changing settings").
 The retired `net` and `secrets` are refused for every panel, saying to name an integration instead: a panel reaches a service outside your projects only through the captain's own connections, each action under its rule in Settings (`docs/integrations.md`, "How a panel reaches them").
+A panel belongs to no project, since its projects say only where it is shown on each computer, so it reaches only connections on All projects: a connection limited to some projects is left out of its list, and a call, show or look on one is refused in one sentence naming Use on (`docs/integrations.md`, "Use on").
 There is no `server.ts`: a tree holding one is refused.
 A runbook's panels are agreed on that runbook's own add card, which lists each with its grants, rather than on a card of their own; a runbook in the captain's workspace is served what its panels ask, as the captain's own panels are.
 

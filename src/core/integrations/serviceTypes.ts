@@ -100,6 +100,19 @@ export type IntegrationsServiceOptions = {
    * reads it, so its card is drawn again (`IntegrationAsks.redrawQuestions`).
    */
   ruleChanged?: () => void;
+  /** Use on's projects (`IntegrationProjects`), which every service is built with. */
+  projects: IntegrationProjects;
+};
+
+/**
+ * Use on (docs/integrations.md, "Use on"): the project a task's work
+ * belongs to (null for a task the host no longer holds, which reaches only
+ * a connection on All projects), and a project's key and name for the
+ * words a refusal and the roster carry.
+ */
+export type IntegrationProjects = {
+  of: (taskId: string) => string | null;
+  named: (projectId: string) => { key: string; name: string } | undefined;
 };
 
 /**
@@ -170,6 +183,12 @@ export type IntegrationListen = {
   atOnce?: boolean;
   /** Paused in Settings → Integrations: it answers no look until resumed. */
   paused?: boolean;
+  /**
+   * Its Use on (docs/integrations.md, "Use on"): the project ids whose
+   * rules may look; absent is All projects. A rule outside it waits
+   * without looking, as for Paused.
+   */
+  useOn?: readonly string[];
 };
 
 /** A refusal the catalog line's caller reads as the reason. */

@@ -5016,6 +5016,8 @@
     <string name="settingsAutomationTurnOnQuestion">この自動化をオンにしますか？</string>
     <string name="settingsAutomationUpdateForTimes">この自動化は1日に複数回実行されますが、このバージョンのアプリでは表示できません。変更するにはアプリをアップデートしてください。</string>
     <string name="settingsAutomationUpdateHomeForTimes">自動化に1日複数の時刻を設定する前に、一等航海士がいるコンピューターのInfinitaryをアップデートしてください。</string>
+    <string name="settingsAutomationUseOnWhen">待機中: %1$s の使用先にこの自動化のプロジェクトが入っていません</string>
+    <string name="settingsAutomationUseOnWhenNoProject">待機中: この自動化にはプロジェクトがないため、%1$s の使用先が「すべてのプロジェクト」になるまで待ちます</string>
     <string name="settingsAutomationVersion">バージョン %1$s</string>
     <string name="settingsAutomationWed">水</string>
     <string name="settingsAutomationWednesday">水曜日</string>
@@ -5867,6 +5869,7 @@
     <string name="settingsIntegrationsThroughCli">GitHub CLI 経由</string>
     <string name="settingsIntegrationsTitle">連携</string>
     <string name="settingsIntegrationsUnreachable">接続できませんでした</string>
+    <string name="settingsIntegrationsUseOnUnread">保存された使用先を読み取れなかったため、使用先をもう一度保存するまで、どのプロジェクトもこの接続を使いません。</string>
     <string name="settingsKeepHomeFailed">一等航海士はどちらも残せませんでした。もう一度お試しください。</string>
     <string name="settingsKeepHomeHere">こちらを残す</string>
     <string name="settingsKeepHomeLabel">2 人の一等航海士</string>
@@ -6324,6 +6327,10 @@
     <string name="settingsProjectsFolderSave">保存</string>
     <string name="settingsProjectsFolderUseDefault">既定を使う</string>
     <string name="settingsProjectsGroupNameDescription">プロジェクトのタスクキー %1$s と履歴はそのまま残ります。各リポジトリは自分の名前を保ちます。</string>
+    <string name="settingsProjectsIntegrations">連携</string>
+    <string name="settingsProjectsIntegrationsDescription">このプロジェクトの作業が届く接続です。接続の使用先は 設定 → 連携 で変更します。</string>
+    <string name="settingsProjectsIntegrationsLine">連携: %1$s</string>
+    <string name="settingsProjectsIntegrationsNone">ありません。接続の使用先は 設定 → 連携 で設定します。</string>
     <string name="settingsProjectsIntro">ここでプロジェクトを追加するか、一等航海士に頼んでください。プロジェクトを開くと動作を変更できます。各行には、新しいプロジェクトと異なる設定だけが表示されます。新しいプロジェクトは、保管先でプルリクエストとして出され、マージ前にあなたの承認を待ち、慎重さは標準で、自動で選ばれたコンピューターで実行されます。</string>
     <string name="settingsProjectsLabel">プロジェクト</string>
     <string name="settingsProjectsMoveChoose">プロジェクトを選択</string>

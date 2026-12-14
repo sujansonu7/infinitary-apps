@@ -5016,6 +5016,8 @@
     <string name="settingsAutomationTurnOnQuestion">要開啟這項自動化嗎？</string>
     <string name="settingsAutomationUpdateForTimes">此自動化每天執行多次，此版本的應用程式無法顯示。請更新應用程式後再變更它。</string>
     <string name="settingsAutomationUpdateHomeForTimes">在為自動化設定每天多個時間之前，請先更新你的大副所在的電腦上的 Infinitary。</string>
+    <string name="settingsAutomationUseOnWhen">正在等待：%1$s 不用於這個自動化的專案</string>
+    <string name="settingsAutomationUseOnWhenNoProject">正在等待：這個自動化沒有專案，要等 %1$s 用於「所有專案」</string>
     <string name="settingsAutomationVersion">版本 %1$s</string>
     <string name="settingsAutomationWed">週三</string>
     <string name="settingsAutomationWednesday">星期三</string>
@@ -5867,6 +5869,7 @@
     <string name="settingsIntegrationsThroughCli">透過 GitHub CLI</string>
     <string name="settingsIntegrationsTitle">整合</string>
     <string name="settingsIntegrationsUnreachable">連不上它</string>
+    <string name="settingsIntegrationsUseOnUnread">無法讀取這個連線已儲存的「用於」，因此在你再次儲存「用於」之前，沒有專案會使用它。</string>
     <string name="settingsKeepHomeFailed">大副沒能保留其中一個。請再試一次。</string>
     <string name="settingsKeepHomeHere">保留這個</string>
     <string name="settingsKeepHomeLabel">兩個大副</string>
@@ -6324,6 +6327,10 @@
     <string name="settingsProjectsFolderSave">儲存</string>
     <string name="settingsProjectsFolderUseDefault">使用預設</string>
     <string name="settingsProjectsGroupNameDescription">你的專案會保留它的任務編號前綴 %1$s 和歷史。每個存放庫保留自己的名稱。</string>
+    <string name="settingsProjectsIntegrations">整合</string>
+    <string name="settingsProjectsIntegrationsDescription">這個專案的工作可以存取的連線。在 設定 → 整合 中變更連線的「用於」。</string>
+    <string name="settingsProjectsIntegrationsLine">整合：%1$s</string>
+    <string name="settingsProjectsIntegrationsNone">沒有。在 設定 → 整合 中設定連線的「用於」。</string>
     <string name="settingsProjectsIntro">在這裡加入專案或請你的大副加入，開啟專案就能更改它的運作方式。每一列只顯示和新專案不同的設定；新專案預設在專案所在處以 pull request 提出、合併前等你同意、使用預設謹慎度，並在自動選擇的電腦上執行。</string>
     <string name="settingsProjectsLabel">專案</string>
     <string name="settingsProjectsMoveChoose">選擇專案</string>

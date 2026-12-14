@@ -256,6 +256,12 @@ Once an account is limited with **Use on**, a project's page in **Settings → P
 To change it, open the account's menu in **Settings → Intelligence** and choose **Use on**; see [Choose which account does what](/subscriptions-and-quota/#choose-which-account-does-what).
 If no account may run the project, its work waits until one does.
 
+## The integrations a project uses
+
+Once a connection is limited with **Use on**, a project's page in **Settings → Projects** shows an **Integrations** line: the connections its work may reach.
+To change it, open the connection's menu in **Settings → Integrations** and choose **Use on**; see [Use a connection only on some projects](/integrations/#use-a-connection-only-on-some-projects).
+If its work may reach none, the line says so.
+
 ## Remove a project
 
 1. Open the project in **Settings → Projects**.

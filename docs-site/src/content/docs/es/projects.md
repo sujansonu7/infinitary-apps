@@ -22,6 +22,8 @@ source:
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
+  "#the-integrations-a-project-uses":
+    "ae1fef2fcfe5d210"
   "#remove-a-project":
     "075fb61057ceb150"
   "#next":
@@ -282,6 +284,12 @@ Un repositorio puede fijar su propio **Alcance**, **Cuidado**, **Exigir comproba
 En cuanto una cuenta se limita con **Usar en**, la página de un proyecto en **Configuración → Proyectos** muestra una línea **Cuentas**: las cuentas en las que puede ejecutarse su trabajo, en este ordenador y en tus otros ordenadores.
 Para cambiarlo, abre el menú de la cuenta en **Configuración → Inteligencia** y elige **Usar en**; consulta [Elegir qué hace cada cuenta](/es/subscriptions-and-quota/#choose-which-account-does-what).
 Si ninguna cuenta puede ejecutar el proyecto, su trabajo espera hasta que alguna pueda.
+
+## Las integraciones de un proyecto {#the-integrations-a-project-uses}
+
+En cuanto una conexión se limita con **Usar en**, la página de un proyecto en **Configuración → Proyectos** muestra una línea **Integraciones**: las conexiones que su trabajo puede alcanzar.
+Para cambiarlo, abre el menú de la conexión en **Configuración → Integraciones** y elige **Usar en**; consulta [Usar una conexión solo en algunos proyectos](/es/integrations/#use-a-connection-only-on-some-projects).
+Si su trabajo no puede alcanzar ninguna, la línea lo dice.
 
 ## Quitar un proyecto {#remove-a-project}
 
